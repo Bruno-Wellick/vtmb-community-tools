@@ -35,14 +35,23 @@ button.alt:hover{background:#41242d}
 label{display:block;font-size:14px;color:#e5d7d4}
 .status{font-size:13px;margin:9px 0;color:var(--light);overflow-wrap:anywhere;white-space:pre-line}
 .bad{color:#ffac98}
-dl{display:grid;grid-template-columns:auto auto;gap:6px 12px;margin:16px 0 12px;font-size:14px}
-dd{margin:0;text-align:right;font:16px/1.45 ui-monospace,monospace}
+dl{display:grid;gap:6px;margin:16px 0 12px;font-size:14px}
+dl>div{display:flex;flex-wrap:wrap;column-gap:12px;align-items:baseline}
+dd{margin:0 0 0 auto;font:16px/1.45 ui-monospace,monospace}
 dt{color:var(--sub)}
-.hist{margin:10px 0 14px}
-.hrow{display:grid;align-items:center;grid-template-columns:92px 1fr 62px;gap:10px;font:14px/1.85 ui-monospace,monospace}
+#zresult{container-type:inline-size}
+.hist{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;margin:10px 0 14px;font:14px/1.85 ui-monospace,monospace}
+.hrow{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
 .hrow>div{background:#38292e;border-radius:3px;overflow:hidden}
 .hrow i{display:block;background:var(--hint);height:6px}
-.hrow span:last-child{text-align:right}
+.values{display:flex;gap:1ch;justify-content:end;margin-left:auto}
+.values span:last-child{min-width:8ch;text-align:right}
+@container (max-width:420px){
+  dd{font-size:14px}
+  .hist{display:block;font-size:13px}
+  .hrow{display:flex;flex-wrap:wrap;column-gap:1ch;margin-bottom:8px}
+  .hrow>div{flex-basis:100%;order:1}
+}
 details{margin-top:14px}
 summary{cursor:pointer;color:var(--hint);font-size:14px}
 details p{margin:10px 0}
@@ -67,7 +76,10 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 <div class="drop"><input id="zip" type="file" accept=".zip" aria-label="Archivo ZIP del mod"></div>
 <div role="status" id="zstatus" class="status"></div>
 <div id="zresult"></div>
-<details><summary>Cómo interpretar los resultados</summary><p>El gráfico reparte el tamaño comprimido de los archivos por extensión. El ZIP también tiene cabeceras e índices. El tamaño lógico descomprimido excluye el espacio adicional del sistema de archivos.</p><p>Si dos entradas declaran el mismo tamaño y CRC32, merece la pena revisarlas. La coincidencia no demuestra que sean idénticas ni que sobren. Algunas rutas diferentes pueden ser necesarias. El informe excluye nombres de archivo y rutas del ZIP.</p></details>
+<details><summary>Cómo interpretar los resultados</summary>
+<p>El gráfico muestra hasta siete formatos por tamaño comprimido. Si hay más, «Restantes» suma sus bytes. «Sin clasificar» reúne los archivos sin extensión reconocida.</p>
+<p>Los porcentajes se calculan sobre los bytes comprimidos, sin las cabeceras ni el índice del ZIP. Por el redondeo, la suma puede diferir del 100 %. El tamaño descomprimido excluye el espacio adicional del sistema de archivos.</p>
+<p>Si dos entradas declaran el mismo tamaño y CRC32, merece la pena revisarlas. La coincidencia no demuestra que sean idénticas ni que sobren. Algunas rutas diferentes pueden ser necesarias. El informe excluye nombres de archivo y rutas del ZIP.</p></details>
 </section>
 <section>
 <b class="num">02 &nbsp; / &nbsp; Rendimiento</b>
@@ -107,7 +119,10 @@ const state = {zip:null,a:null,b:null};
 const seq = {zip:0,a:0,b:0};
 const fixed=(n,k=2)=>n.toFixed(k);
 const gib=n=>fixed(n/1073741824,3);
-const pretty=n=>n>=1073741824?gib(n)+' GiB':n>=1048576?fixed(n/1048576)+' MiB':n.toLocaleString('es-ES')+' B';
+function pretty(n){
+  if(n<1048576)return n.toLocaleString('es-ES')+' B';
+  return (n>=1073741824?gib(n)+' GiB':fixed(n/1048576)+' MiB').replace('.',',');
+}
 function status(id,msg,bad=false){
   el(id).textContent=msg;
   el(id).classList.toggle('bad',bad);
@@ -172,7 +187,7 @@ async function inspectZip(file){
     const ext=match?'.'+match[1].toLowerCase():'other';
     formats.set(ext,(formats.get(ext)||0)+cs);
     items++; raw+=sz; packed+=cs;
-    need(Number.isSafeInteger(raw)&&packed<=file.size);
+    need(Number.isSafeInteger(raw)&&Number.isSafeInteger(packed)&&packed<=file.size);
     if(sz>0){
       const key=sz+'-'+crc,n=fingerprints.get(key)||0;
       if(n===1)groups++;
@@ -182,22 +197,39 @@ async function inspectZip(file){
   }
   need(items>0,'El ZIP está vacío.');
   const types=[...formats].sort((a,b)=>b[1]-a[1]).slice(0,7);
+  if(formats.size>types.length){
+    const shown=types.reduce((sum,[,size])=>sum+size,0);
+    types.push(['remaining',packed-shown]);
+  }
   return {size:file.size,items,raw,packed,groups,extras,types};
+}
+function payloadPercent(size,total){
+  if(!total)return 0;
+  // Round exact hundredths before converting to Number, including for large ZIP64 sizes.
+  const bytes=BigInt(total);
+  return Number((BigInt(size)*10000n+bytes/2n)/bytes)/100;
 }
 function renderZip(z){
   const root=el('zresult');root.replaceChildren();
   const dl=document.createElement('dl');
-  for(const [key,val] of [['Descarga',pretty(z.size)],['Descomprimido',pretty(z.raw)],['Archivos',z.items.toLocaleString('es-ES')]]){
-    const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=key;d.textContent=val;dl.append(t,d);
+  for(const [key,val] of [['Descarga',pretty(z.size)],['Descomprimido',pretty(z.raw)],
+      ['Archivos',z.items.toLocaleString('es-ES')],['Datos comprimidos',z.packed.toLocaleString('es-ES')+' B']]){
+    const row=document.createElement('div'),t=document.createElement('dt'),d=document.createElement('dd');
+    t.textContent=key;d.textContent=val;row.append(t,d);dl.append(row);
   }
   root.append(dl);
-  const h=document.createElement('h3');h.textContent='Principales formatos por tamaño comprimido';root.append(h);
+  const h=document.createElement('h3');h.textContent='Tamaño comprimido por formato';root.append(h);
   const chart=document.createElement('div');chart.className='hist';
   for(const [type,size] of z.types){
     const r=document.createElement('div');r.className='hrow';
-    const name=document.createElement('span'),track=document.createElement('div'),bar=document.createElement('i'),percent=document.createElement('span');
-    const share=size*100/(z.packed||1);name.textContent=type==='other'?'Otros':type;
-    percent.textContent=fixed(share,1)+' %';bar.style.width=share+'%';track.append(bar);r.append(name,track,percent);chart.append(r);
+    const name=document.createElement('span'),track=document.createElement('div'),bar=document.createElement('i');
+    const values=document.createElement('span'),bytes=document.createElement('span'),percent=document.createElement('span');
+    const share=payloadPercent(size,z.packed);
+    name.textContent=type==='remaining'?'Restantes':type==='other'?'Sin clasificar':type;
+    bytes.textContent=size.toLocaleString('es-ES')+' B';
+    percent.textContent=fixed(share).replace('.',',')+' %';
+    values.className='values';values.append(bytes,percent);
+    bar.style.width=share+'%';track.append(bar);r.append(name,track,values);chart.append(r);
   }
   const msg=document.createElement('p');msg.textContent='Grupos con igual tamaño y CRC32 (sin vacíos) · '+z.groups+'. Son pistas para revisar. No borres archivos.';
   root.append(chart,msg);
@@ -252,8 +284,11 @@ function draft(){
       lines.push('','ZIP metadata · local analysis',
         'Archive: '+z.size.toLocaleString('en-US')+' bytes ('+gib(z.size)+' GiB).',
         'Entries excluding directories: '+z.items+'. Declared uncompressed size: '+gib(z.raw)+' GiB.',
-        'Largest file types by compressed payload (excluding ZIP overhead):');
-      for(const [type,size] of z.types)lines.push('- '+type+' — '+fixed(size/1048576,2)+' MiB ('+fixed(size*100/(z.packed||1),1)+'%)');
+        'Compressed payload (excluding ZIP overhead): '+z.packed.toLocaleString('en-US')+' bytes.');
+      for(const [type,size] of z.types){
+        const label=type==='remaining'?'Remaining formats':type;
+        lines.push('- '+label+' — '+size.toLocaleString('en-US')+' bytes ('+fixed(payloadPercent(size,z.packed))+'%)');
+      }
       lines.push('Groups with matching size and CRC32: '+z.groups+'. Additional entries in these groups: '+z.extras+'. Empty files are excluded. Metadata matches alone do not prove files are redundant. No savings have been verified.');
     }
     if(state.a||state.b){

@@ -23,7 +23,7 @@ py -3 report.py "D:\Mods\paquete.zip"
 py -3 report.py "D:\Pruebas\A.csv" "D:\Pruebas\B.csv"
 ```
 
-- **ZIP.** Selecciona la descarga del mod que quieras medir. La herramienta lee los metadatos del índice y agrupa el tamaño comprimido por extensión. Igual tamaño y CRC32 solo indican una posible coincidencia. Evita borrar archivos basándote en ese dato.
+- **ZIP.** Selecciona la descarga del mod que quieras medir. La herramienta lee el índice y muestra hasta siete formatos por tamaño comprimido. Si hay más, suma sus bytes en «Restantes». «Sin clasificar» agrupa las entradas sin extensión reconocida. Los porcentajes excluyen las cabeceras y el índice del ZIP y se redondean a dos decimales. Igual tamaño y CRC32 solo indican una posible coincidencia. Evita borrar archivos basándote en ese dato.
 - **Rendimiento.** Selecciona un CSV de [PresentMon](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) por pasada. Debe contener al menos 100 intervalos positivos de una sola cadena de presentación, en la columna `MsBetweenPresents`. El límite es de 32 MiB por CSV. Los percentiles P95 y P99 se expresan en milisegundos. La tasa registra llamadas a Present. Los fotogramas mostrados pueden diferir.
 - **Privacidad.** El análisis se hace en tu equipo. Revisa lo que escribas antes de compartir el resumen. Omite rutas, nombres de usuario, identificadores y datos personales.
 
@@ -35,7 +35,9 @@ An independent community project for comparing graphics mod performance and repo
 - **Testers** can open the Spanish-language `report.html` locally for an English draft. The Python CLI also prints summaries. Use `python3 report.py package.zip` or `python3 report.py A.csv B.csv`. No dependencies are required.
 - **Contributors** can improve a guide, translate the interface or add a test. Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick a [starter task](ROADMAP.md).
 
-The ZIP report covers metadata only. Size and CRC32 matches require further review. For performance, use a single PresentMon stream per CSV with at least 100 valid `MsBetweenPresents` intervals. P95 and P99 use nearest rank. The rate measures application presents. Keep raw files private and share only reviewed summaries.
+The ZIP report reads metadata only. It lists the seven largest formats by compressed bytes and combines any remaining formats in one row. The `other` category covers files without a recognized extension. Percentages exclude ZIP overhead and are rounded to two decimal places. Size and CRC32 matches require further review.
+
+For performance, use a single PresentMon stream per CSV with at least 100 valid `MsBetweenPresents` intervals. P95 and P99 use nearest rank. The rate measures application presents. Keep raw files private and share only reviewed summaries.
 
 ## Links / Enlaces
 

@@ -2,6 +2,7 @@
 import contextlib
 import io
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -40,6 +41,51 @@ class ReportTests(unittest.TestCase):
         self.assertIn("CRC32 and size | 1", out)
         self.assertNotIn("private", out)
         self.assertRegex(out, r"\.dds\s+200 bytes")
+        self.assertNotIn("Remaining", out)
+
+    def test_zip_remaining_formats_use_compressed_bytes(self):
+        path = self.root / "formats.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("private/", b"")
+            archive.writestr("private/no_extension", b"x" * 100)
+            archive.writestr("private/a.DDS", b"x" * 50)
+            archive.writestr("private/b.dds", b"x" * 60)
+            for ext, size in zip(("wav", "vtf", "vmt", "mdl", "txt", "bin"), range(90, 30, -10)):
+                archive.writestr("private/file." + ext, b"y" * size)
+            archive.writestr("private/large.dat", b"z" * 4096, zipfile.ZIP_DEFLATED)
+            packed = sum(item.compress_size for item in archive.infolist())
+            remaining = 40 + archive.getinfo("private/large.dat").compress_size
+
+        code, out, err = self.cli(path)
+        self.assertEqual((code, err), (0, ""))
+        rows = re.findall(r"^(\S+)\s+([\d,]+) bytes\s+([\d.]+)%$", out, re.MULTILINE)
+        self.assertEqual([name for name, _, _ in rows],
+                         [".dds", "other", ".wav", ".vtf", ".vmt", ".mdl", ".txt", "Remaining"])
+        sizes = [int(size.replace(",", "")) for _, size, _ in rows]
+        self.assertEqual(sizes, [110, 100, 90, 80, 70, 60, 50, remaining])
+        self.assertEqual(sum(sizes), packed)
+        self.assertEqual(rows[-1][2], f"{remaining * 100 / packed:.2f}")
+        self.assertNotIn("private", out)
+
+    def test_zip_seven_formats_rounds_half_up_without_remainder(self):
+        path = self.root / "small.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            for i, size in enumerate([26, 1, 1, 1, 1, 1, 1]):
+                archive.writestr(f"file.t{i}", b"x" * size)
+        code, out, err = self.cli(path)
+        self.assertEqual((code, err), (0, ""))
+        self.assertNotIn("Remaining", out)
+        self.assertEqual(out.count("3.13%"), 6)
+
+    def test_zip_zero_payload_still_lists_remaining_formats(self):
+        path = self.root / "empty_files.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            for i in range(9):
+                archive.writestr(f"empty.t{i}", b"")
+        code, out, err = self.cli(path)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out.count(" 0.00%"), 8)
+        self.assertRegex(out, r"Remaining\s+0 bytes\s+0\.00%")
 
     def test_csv_rate_and_percentiles(self):
         path = self.root / "base.csv"

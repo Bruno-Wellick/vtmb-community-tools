@@ -9,6 +9,14 @@ import sys
 import zipfile
 
 
+def payload_percent(size, total):
+    """Round to hundredths of a percent, with exact ties rounded up as in report.html."""
+    if not total:
+        return 0
+    hundredths = (size * 10_000 + total // 2) // total
+    return hundredths / 100
+
+
 def archive_report(path):
     sizes = Counter()
     marks = Counter()
@@ -28,11 +36,15 @@ def archive_report(path):
     total = sum(sizes.values())
     if total > path.stat().st_size:
         raise ValueError("El índice indica más bytes comprimidos que el tamaño del ZIP")
+    rows = sizes.most_common(7)
+    if len(sizes) > len(rows):
+        remaining = total - sum(size for _, size in rows)
+        rows.append(("Remaining", remaining))
     print("ZIP metadata only")
     print(f"Download {path.stat().st_size:,} bytes | Logical size {raw:,} bytes | Files {count:,}")
-    print("Top file types by compressed payload, excluding ZIP overhead")
-    for key, size in sizes.most_common(7):
-        print(f"{key:12s} {size:15,} bytes  {size / max(1, total):6.1%}")
+    print(f"File types by compressed payload, excluding ZIP overhead | {total:,} bytes")
+    for key, size in rows:
+        print(f"{key:12s} {size:15,} bytes  {payload_percent(size, total):6.2f}%")
     groups = [n for n in marks.values() if n > 1]
     print(f"Groups with matching CRC32 and size | {len(groups)}")
     print(f"Additional entries in those groups | {sum(n-1 for n in groups)}")
