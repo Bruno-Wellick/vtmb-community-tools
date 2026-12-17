@@ -15,7 +15,7 @@ The project is in early development. There is no complete remaster or all-in-one
 | Component | What it does | Status |
 | --- | --- | --- |
 | [Reduced Bloom](modules/README.md) | Halves the bloom intensity on a compatible RTX Remix setup. The setting affects every area while active. | Experimental. In-game verification pending |
-| [Ocean House lighting](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/3) | Targets the lobby staircase without changing other locations. | Planned · looking for contributors |
+| [Ocean House lighting](docs/santa-monica/lighting.md) | Preview, apply and remove a change to one stair light in a synthetic scene. | Offline prototype · in-game layer pending |
 | [Ocean House route](https://github.com/Bruno-Wellick/vtmb-community-tools/pull/2) | Gives two players the same 60-second route for comparing a change. | Draft awaiting player feedback |
 | [Offline report](docs/testing.md) | Summarizes frame times and ZIP metadata, or drafts a bug report. | Available now |
 | [Gameplay and fixes](ROADMAP.md) | Plans for NPC perception, combat, stability and compatibility. | Planned |
