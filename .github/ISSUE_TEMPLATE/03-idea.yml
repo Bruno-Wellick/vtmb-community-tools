@@ -1,0 +1,17 @@
+name: Proposal / Propuesta
+description: Suggest a tool, a test, a guide or a translation. Propón una mejora.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Who needs what? / ¿Qué hace falta y para quién?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: First small change / Primer cambio concreto
+      description: Include an acceptance test and mention what you can contribute.
+    validations:
+      required: true

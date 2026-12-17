@@ -1,0 +1,38 @@
+name: Performance / Rendimiento
+description: Share a measured test. Comparte mediciones reales.
+title: "[Performance] "
+body:
+  - type: markdown
+    attributes:
+      value: "Paste a summary, never an entire CSV. Pega el resumen sin datos personales ni archivos adjuntos."
+  - type: input
+    id: versions
+    attributes:
+      label: Game, patch, mod, runtime / Versiones
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: GPU, VRAM, CPU, RAM, OS, driver, power mode / Equipo
+    validations:
+      required: true
+  - type: textarea
+    id: route
+    attributes:
+      label: Route and settings / Recorrido y ajustes
+      description: Map, start and end points, duration, resolution, upscaling, frame generation and any FPS cap.
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Measurements / Mediciones
+      description: One line per run. State the measurement tool. Include P95 and P99 in milliseconds when available.
+    validations:
+      required: true
+  - type: textarea
+    id: interpretation
+    attributes:
+      label: Observations and limitations / Observaciones y límites
+      description: Which single setting changed? What remains uncertain?

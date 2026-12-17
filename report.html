@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Bloodlines · Informe de pruebas</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f5eee6;--sub:#c0b9ba;--line:#44383c;--hint:#ff9e95;--panel:#1b181c;--light:#8edfcf}
+body{margin:0;color:var(--paper);font:16px/1.53 system-ui,sans-serif;background:radial-gradient(ellipse at 85% 0,#351d25,transparent 640px),#110f12}
+main{width:min(1110px,93%);margin:0 auto 70px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin:26px 0 34px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.tag,small,b.num{font:600 12px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.55px;color:var(--hint)}
+.tag{color:var(--light);letter-spacing:.7px;display:inline-flex;align-items:center;gap:9px}
+.tag:before{content:'';background:currentColor;border-radius:50%;width:7px;height:7px}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(38px,5.4vw,70px)/1.08 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:29px;letter-spacing:-.02em;margin:8px 0 12px}
+h3{font-size:15px;margin-top:12px}
+p{color:var(--sub);font-size:14px}
+.lead{font-size:17px;margin:12px 0 28px;max-width:780px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{min-width:0;border:1px solid var(--line);background:var(--panel);padding:clamp(17px,2.4vw,27px);border-radius:14px}
+.drop{padding:18px 15px;display:block;margin:20px 0 6px;border:1px dashed #876169;border-radius:10px;background:#231b1f}
+input,textarea,button{color:var(--paper);font:inherit}
+input,textarea{width:100%;padding:11px 12px;background:#100f12;border:1px solid #55484d;border-radius:6px;min-width:0;display:block;font-size:14px;line-height:1.45;margin-top:6px}
+input[type=file]{padding:0;background:transparent;border:none;margin:0;font-size:13px;color:var(--sub);overflow:hidden}
+input::file-selector-button,button{background:#ffafa2;color:#2a1016;border:none;border-radius:6px;padding:10px 15px;font:bold 14px system-ui;cursor:pointer;margin-right:8px}
+input::file-selector-button:hover,button:hover{background:#ffd3c9}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+input::placeholder,textarea::placeholder{color:#a397a2}
+button.alt{color:var(--paper);border:1px solid #77535c;background:transparent;margin:0}
+button.alt:hover{background:#41242d}
+label{display:block;font-size:14px;color:#e5d7d4}
+.status{font-size:13px;margin:9px 0;color:var(--light);overflow-wrap:anywhere;white-space:pre-line}
+.bad{color:#ffac98}
+dl{display:grid;grid-template-columns:auto auto;gap:6px 12px;margin:16px 0 12px;font-size:14px}
+dd{margin:0;text-align:right;font:16px/1.45 ui-monospace,monospace}
+dt{color:var(--sub)}
+.hist{margin:10px 0 14px}
+.hrow{display:grid;align-items:center;grid-template-columns:92px 1fr 62px;gap:10px;font:14px/1.85 ui-monospace,monospace}
+.hrow>div{background:#38292e;border-radius:3px;overflow:hidden}
+.hrow i{display:block;background:var(--hint);height:6px}
+.hrow span:last-child{text-align:right}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--hint);font-size:14px}
+details p{margin:10px 0}
+#report{margin-top:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+textarea{resize:vertical;min-height:88px}
+#out{font:14px/1.55 ui-monospace,Consolas,monospace;min-height:240px;padding:18px;margin:16px 0 10px;border-color:#514448}
+#notice{min-height:18px;margin:0}
+footer{padding-top:18px;color:var(--sub);font-size:13px}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:760px){.grid,.fields{grid-template-columns:1fr}.row{gap:9px}header{margin-bottom:20px}button{margin:4px 4px 4px 0}main{width:92%}}
+</style>
+<main>
+<header><small>VTMB Community Tools &nbsp; / &nbsp; Pruebas independientes</small><span class="tag">Análisis local · Sin conexión</span></header>
+<h1>Informe de pruebas</h1>
+<p class="lead">Elige el ZIP del mod, una captura de rendimiento o ambos. Obtendrás un borrador para una incidencia en GitHub. Los archivos se quedan en tu equipo.</p>
+<div class="grid">
+<section>
+<b class="num">01 &nbsp; / &nbsp; Descarga</b>
+<h2>¿Qué ocupa más?</h2>
+<p>Selecciona el ZIP original de la alfa. Se lee su índice sin instalar, ejecutar ni descomprimir el contenido.</p>
+<div class="drop"><input id="zip" type="file" accept=".zip" aria-label="Archivo ZIP del mod"></div>
+<div role="status" id="zstatus" class="status"></div>
+<div id="zresult"></div>
+<details><summary>Cómo interpretar los resultados</summary><p>El gráfico reparte el tamaño comprimido de los archivos por extensión. El ZIP también tiene cabeceras e índices. El tamaño lógico descomprimido excluye el espacio adicional del sistema de archivos.</p><p>Si dos entradas declaran el mismo tamaño y CRC32, merece la pena revisarlas. La coincidencia no demuestra que sean idénticas ni que sobren. Algunas rutas diferentes pueden ser necesarias. El informe excluye nombres de archivo y rutas del ZIP.</p></details>
+</section>
+<section>
+<b class="num">02 &nbsp; / &nbsp; Rendimiento</b>
+<h2>¿Dónde hay tirones?</h2>
+<p>Usa un CSV de PresentMon por pasada con la columna <code>MsBetweenPresents</code>. Para comparar A y B, repite el trayecto y cambia un solo ajuste.</p>
+<div class="drop"><input id="a" type="file" accept=".csv" aria-label="CSV de la prueba A"></div>
+<div role="status" id="astatus" class="status"></div>
+<label>Prueba A<input id="aname" placeholder="Ej. Ocean House, 1080p, DLSS Quality, FG off"></label>
+<div class="drop"><input id="b" type="file" accept=".csv" aria-label="CSV de la prueba B opcional"></div>
+<div role="status" id="bstatus" class="status"></div>
+<label>Prueba B · Opcional<input id="bname" placeholder="Ej. Same route, DLSS Balanced"></label>
+<details><summary>Qué significa P99</summary><p>Un P99 de 30 ms indica que al menos el 99 % de los intervalos entre llamadas a Present dura como máximo 30 ms. Si sube mucho al cambiar un ajuste, revisa los tirones. Esta métrica mide la cadencia de la aplicación. La pantalla puede mostrar otra cadencia.</p></details>
+</section>
+</div>
+<section id="report">
+<b class="num">03 &nbsp; / &nbsp; Para compartir</b>
+<h2>Borrador para GitHub</h2>
+<p>También puedes describir un fallo sin adjuntar archivos. Completa los campos entre corchetes, revisa las versiones y elimina cualquier dato personal antes de compartir el texto en GitHub.</p>
+<div class="fields">
+<label>Versión del mod<input id="release" placeholder="Versión utilizada" maxlength="60"></label>
+<label>GPU<input id="gpu" placeholder="Modelo y VRAM" maxlength="120"></label>
+<label>Juego, parche, configuración de Remix<input id="patch" placeholder="Ej. GOG, UP Basic [version], bundled runtime"></label>
+<label>Entorno y memoria gráfica máxima observada<input id="pc" placeholder="Windows, driver, RAM, VRAM peak, power mode"></label>
+</div>
+<label>Zona, pasos para reproducir el fallo, resultado esperado y observado<textarea id="notes" placeholder="Escribe aquí tus observaciones verificadas. No se incluyen rutas de archivos automáticamente."></textarea></label>
+<hr>
+<div class="row"><strong lang="en">Issue draft</strong><div><button id="copy">Copiar texto</button><button id="save" class="alt">Guardar .txt</button></div></div>
+<textarea id="out" readonly aria-label="Borrador para revisar" lang="en" rows="12"></textarea>
+<p class="status" role="status" id="notice"></p>
+</section>
+<footer><span>Herramienta independiente · Sin envío automático · Al cerrar la pestaña se pierden los datos.</span><button class="alt" id="reset">Limpiar sesión</button></footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const state = {zip:null,a:null,b:null};
+const seq = {zip:0,a:0,b:0};
+const fixed=(n,k=2)=>n.toFixed(k);
+const gib=n=>fixed(n/1073741824,3);
+const pretty=n=>n>=1073741824?gib(n)+' GiB':n>=1048576?fixed(n/1048576)+' MiB':n.toLocaleString('es-ES')+' B';
+function status(id,msg,bad=false){
+  el(id).textContent=msg;
+  el(id).classList.toggle('bad',bad);
+}
+function need(cond,msg='Índice ZIP incompleto o incompatible.'){if(!cond) throw new Error(msg)}
+async function part(file,offset,count){
+  need(Number.isSafeInteger(offset)&&offset>=0&&count>=0&&offset+count<=file.size);
+  const bytes=await file.slice(offset,offset+count).arrayBuffer();
+  need(bytes.byteLength===count); return new DataView(bytes);
+}
+const u16=(v,p)=>v.getUint16(p,true),u32=(v,p)=>v.getUint32(p,true);
+function u64(v,p){const n=Number(v.getBigUint64(p,true));need(Number.isSafeInteger(n));return n}
+async function inspectZip(file){
+  // Read only the end record and central directory, even for a ZIP64 archive.
+  const length=Math.min(file.size,65557);
+  const tail=await part(file,file.size-length,length);
+  let p=length-22;
+  while(p>=0 && !(u32(tail,p)===0x06054b50 && p+22+u16(tail,p+20)===length))p--;
+  need(p>=0,'No se encontró el final del ZIP. Comprueba que se haya descargado por completo.');
+  need(!u16(tail,p+4)&&!u16(tail,p+6)&&u16(tail,p+8)===u16(tail,p+10),'Los ZIP divididos en partes no son compatibles.');
+  let count=u16(tail,p+10), bytes=u32(tail,p+12), start=u32(tail,p+16);
+  const end=file.size-length+p;
+  const locator=end>=20?await part(file,end-20,20):null;
+  if(locator&&u32(locator,0)===0x07064b50){
+    need(u32(locator,4)===0&&u32(locator,16)===1);
+    const record=await part(file,u64(locator,8),56);
+    need(u32(record,0)===0x06064b50&&u32(record,16)===0&&u32(record,20)===0);
+    count=u64(record,32); bytes=u64(record,40); start=u64(record,48);
+    need(u64(record,24)===count);
+  }
+  need(bytes<=128*1024*1024&&count<=700000,'El índice excede el límite local de 128 MiB o 700 000 entradas.');
+  need(start+bytes<=end && count*46<=bytes);
+  const dir=await part(file,start,bytes);
+  const formats=new Map(), fingerprints=new Map();
+  const dec=new TextDecoder();
+  let pos=0,raw=0,packed=0,items=0,groups=0,extras=0;
+  for(let i=0;i<count;i++){
+    need(pos+46<=bytes&&u32(dir,pos)===0x02014b50);
+    const crc=u32(dir,pos+16),nl=u16(dir,pos+28),xl=u16(dir,pos+30),cl=u16(dir,pos+32);
+    let sz=u32(dir,pos+24),cs=u32(dir,pos+20);
+    const x=pos+46+nl,next=x+xl+cl;
+    need(nl>0&&next<=bytes);
+    if(sz===0xffffffff||cs===0xffffffff){
+      let found=false;
+      for(let j=x;j+4<=x+xl;){
+        const id=u16(dir,j),len=u16(dir,j+2),stop=j+4+len;
+        need(stop<=x+xl);
+        if(id===1){
+          let k=j+4;
+          if(sz===0xffffffff){need(k+8<=stop);sz=u64(dir,k);k+=8}
+          if(cs===0xffffffff){need(k+8<=stop);cs=u64(dir,k)}
+          found=true;break;
+        }
+        j=stop;
+      }
+      need(found,'Faltan los tamaños ZIP64 de una entrada.');
+    }
+    const last=Math.min(32,nl),nameEnd=dec.decode(new Uint8Array(dir.buffer,x-last,last));
+    pos=next;
+    if(nameEnd.endsWith('/')&&sz===0)continue;
+    const match=/\.([a-z0-9]{1,10})$/i.exec(nameEnd);
+    const ext=match?'.'+match[1].toLowerCase():'other';
+    formats.set(ext,(formats.get(ext)||0)+cs);
+    items++; raw+=sz; packed+=cs;
+    need(Number.isSafeInteger(raw)&&packed<=file.size);
+    if(sz>0){
+      const key=sz+'-'+crc,n=fingerprints.get(key)||0;
+      if(n===1)groups++;
+      if(n>=1)extras++;
+      fingerprints.set(key,n+1);
+    }
+  }
+  need(items>0,'El ZIP está vacío.');
+  const types=[...formats].sort((a,b)=>b[1]-a[1]).slice(0,7);
+  return {size:file.size,items,raw,packed,groups,extras,types};
+}
+function renderZip(z){
+  const root=el('zresult');root.replaceChildren();
+  const dl=document.createElement('dl');
+  for(const [key,val] of [['Descarga',pretty(z.size)],['Descomprimido',pretty(z.raw)],['Archivos',z.items.toLocaleString('es-ES')]]){
+    const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=key;d.textContent=val;dl.append(t,d);
+  }
+  root.append(dl);
+  const h=document.createElement('h3');h.textContent='Principales formatos por tamaño comprimido';root.append(h);
+  const chart=document.createElement('div');chart.className='hist';
+  for(const [type,size] of z.types){
+    const r=document.createElement('div');r.className='hrow';
+    const name=document.createElement('span'),track=document.createElement('div'),bar=document.createElement('i'),percent=document.createElement('span');
+    const share=size*100/(z.packed||1);name.textContent=type==='other'?'Otros':type;
+    percent.textContent=fixed(share,1)+' %';bar.style.width=share+'%';track.append(bar);r.append(name,track,percent);chart.append(r);
+  }
+  const msg=document.createElement('p');msg.textContent='Grupos con igual tamaño y CRC32 (sin vacíos) · '+z.groups+'. Son pistas para revisar. No borres archivos.';
+  root.append(chart,msg);
+}
+function cols(line,sep){
+  const out=[];let s='',quoted=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){if(quoted&&line[i+1]==='"'){s+='"';i++}else quoted=!quoted}
+    else if(c===sep&&!quoted){out.push(s.trim());s=''}else s+=c;
+  }
+  need(!quoted,'El CSV contiene una fila entrecomillada incompleta.');
+  out.push(s.trim());return out;
+}
+async function analyzeCSV(file){
+  need(file.size<=32*1024*1024,'Usa una pasada de 60 s en un CSV de hasta 32 MiB.');
+  const lines=(await file.text()).replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+  const head=lines.shift()||'';
+  const sep=[',',';','\t'].find(s=>cols(head,s).some(v=>v.toLowerCase()==='msbetweenpresents'));
+  need(sep,'Falta la columna MsBetweenPresents. Usa PresentMon de consola y un CSV por recorrido.');
+  const keys=cols(head,sep).map(k=>k.toLowerCase()),index=keys.indexOf('msbetweenpresents');
+  const ids=['application','processid','swapchainaddress'].map(v=>keys.indexOf(v)).filter(i=>i>=0);
+  const frames=[];let baseline=null,skip=0;
+  for(const line of lines){
+    if(!line.trim())continue;
+    const row=cols(line,sep);
+    need(row.length===keys.length,'Hay una fila con un número incorrecto de columnas.');
+    const key=JSON.stringify(ids.map(i=>row[i].toLowerCase()));
+    if(baseline===null)baseline=key;
+    need(key===baseline,'El CSV mezcla procesos o cadenas de presentación. Filtra la del juego y vuelve a cargarlo.');
+    const raw=row[index].replace(',','.');
+    const t=Number(raw);
+    if(t>0&&Number.isFinite(t))frames.push(t);else skip++;
+  }
+  need(frames.length>=100,'Hay menos de 100 intervalos válidos. Graba un recorrido más largo.');
+  frames.sort((a,b)=>a-b);
+  const n=frames.length,total=frames.reduce((a,b)=>a+b,0);
+  need(Number.isFinite(total)&&Number.isFinite(1000*n/total),'Valores de tiempo no válidos.');
+  const p=q=>frames[Math.ceil(q*n/100)-1];
+  return {n,skip,seconds:total/1000,fps:1000*n/total,p50:p(50),p95:p(95),p99:p(99),slow:frames.filter(t=>t>1000/30).length};
+}
+function csvSummary(m){
+  return fixed(m.fps,1)+' FPS · P50 '+fixed(m.p50)+' ms · P95 '+fixed(m.p95)+' ms · P99 '+fixed(m.p99)+' ms';
+}
+function draft(){
+  const v=id=>el(id).value.trim(),z=state.zip,has=!!(z||state.a||state.b);
+  const title='Bloodlines RTX Remaster '+(v('release')||'[version]');
+  const lines=['## '+title];
+  if(!has)lines.push('', 'Visual issue · '+(v('gpu')||'[GPU]'),v('patch')||'[game, patch and runtime]',v('pc')||'[system details]');
+  if(has){
+    if(z){
+      lines.push('','ZIP metadata · local analysis',
+        'Archive: '+z.size.toLocaleString('en-US')+' bytes ('+gib(z.size)+' GiB).',
+        'Entries excluding directories: '+z.items+'. Declared uncompressed size: '+gib(z.raw)+' GiB.',
+        'Largest file types by compressed payload (excluding ZIP overhead):');
+      for(const [type,size] of z.types)lines.push('- '+type+' — '+fixed(size/1048576,2)+' MiB ('+fixed(size*100/(z.packed||1),1)+'%)');
+      lines.push('Groups with matching size and CRC32: '+z.groups+'. Additional entries in these groups: '+z.extras+'. Empty files are excluded. Metadata matches alone do not prove files are redundant. No savings have been verified.');
+    }
+    if(state.a||state.b){
+      lines.push('','Performance · '+(v('gpu')||'[GPU]'));
+      if(v('patch'))lines.push('Build: '+v('patch'));
+      if(v('pc'))lines.push('System: '+v('pc'));
+      for(const id of ['a','b'])if(state[id]){
+        const m=state[id];
+        lines.push(id.toUpperCase()+' · '+(v(id+'name')||'[add route and settings]'),csvSummary(m),
+          fixed(m.seconds,1)+' s across '+m.n+' intervals. '+m.slow+' above 33.33 ms. '+m.skip+' invalid or non-positive samples ignored.');
+      }
+      lines.push('Method: PresentMon MsBetweenPresents, nearest-rank percentiles. FPS is the application present rate, not a count of displayed frames.');
+    }
+  }
+  if(v('notes'))lines.push('',v('notes'));
+  else if(!has)lines.push('', '[location and steps]', '[expected]', '[observed]', '[reproduced in X/Y runs]');
+  el('out').value=lines.join('\n');status('notice','');
+}
+for(const [id,input] of [['zip','zip'],['a','a'],['b','b']]){
+  el(input).addEventListener('change',async()=>{
+    const file=el(input).files[0],ticket=++seq[id],stat=(id==='zip'?'z':id)+'status';
+    state[id]=null;if(id==='zip')el('zresult').replaceChildren();draft();
+    status(stat,file?'Leyendo en tu equipo…':'');
+    if(!file)return;
+    try{
+      const data=await (id==='zip'?inspectZip(file):analyzeCSV(file));
+      if(ticket!==seq[id])return;
+      state[id]=data;
+      if(id==='zip'){status(stat,'Índice leído');renderZip(data)}
+      else status(stat,csvSummary(data)+'\n'+fixed(data.seconds,1)+' s · '+data.n+' intervalos · '+data.skip+' omitidos');
+    }catch(error){if(ticket===seq[id])status(stat,error.message,true)}
+    if(ticket===seq[id])draft();
+  });
+}
+for(const field of document.querySelectorAll('input:not([type=file]),#notes'))field.addEventListener('input',draft);
+el('reset').onclick=()=>{
+  for(const id of Object.keys(state)){seq[id]++;state[id]=null;status((id==='zip'?'z':id)+'status','')}
+  for(const field of document.querySelectorAll('input,textarea'))field.value=field.defaultValue||'';
+  el('zresult').replaceChildren();draft();
+};
+el('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(el('out').value);status('notice','Borrador copiado.')}
+  catch{el('out').focus();el('out').select();status('notice','Pulsa Ctrl+C para copiar la selección.')}
+};
+el('save').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('out').value],{type:'text/plain;charset=utf-8'}));
+  a.download='Bloodlines-informe.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+draft();
+</script>
+</html>

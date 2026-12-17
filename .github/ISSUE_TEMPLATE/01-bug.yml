@@ -1,0 +1,39 @@
+name: Bug report / Informar de un fallo
+description: Help someone reproduce a problem. Ayuda a reproducir un fallo.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "English or español. Use plain text. Omit private paths, raw logs, game files and mod files."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Área
+      options:
+        - Report tool / Herramienta
+        - Visual issue / Fallo gráfico
+        - Install or compatibility / Instalación o compatibilidad
+        - Other / Otro
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions / Versiones
+      description: Tool and browser or game, patch, mod and runtime. Include only relevant versions.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and frequency / Pasos y frecuencia
+      description: Include the location, settings and number of successful reproductions.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed / Resultado esperado y observado
+      description: Say whether the problem also happens without the graphics mod if tested.
+    validations:
+      required: true
