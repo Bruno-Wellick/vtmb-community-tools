@@ -18,9 +18,12 @@ English and Spanish are welcome. Puedes contribuir en español o en inglés.
 
 ### Local checks / Pruebas
 
-Use Python 3.10+ and Node.js 20+ available on your PATH. On Windows, use `python` in place of `python3` if needed. No packages to install.
+Use the [latest stable CPython 3](https://www.python.org/downloads/) and Node.js 20+ on your PATH. Keep [`.python-version`](.python-version) current when upgrading. GitHub Actions checks for the latest stable Python 3 on each run. Both test suites use that interpreter to generate synthetic ZIPs.
+
+Usa la última versión estable de Python 3 y Node.js 20 o posterior. Si utilizas un entorno virtual, actívalo antes de ejecutar ambas pruebas. En Windows puedes sustituir `python3` por `python`. No hace falta instalar paquetes.
 
 ```sh
+python3 --version
 python3 -m unittest discover -s tests -v
 node --test tests/browser.test.cjs
 ```

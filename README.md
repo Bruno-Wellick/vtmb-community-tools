@@ -16,9 +16,12 @@ No hay afiliación oficial con Safemilk, CattoSalad, NVIDIA ni los titulares del
 
 ### Crear un informe
 
-Descarga el código desde **Code → Download ZIP**, extráelo y abre [report.html](report.html) en un navegador de escritorio actual. También sirve para redactar una incidencia sin datos adjuntos. Si lo prefieres, ejecuta [report.py](report.py) con Python 3.10 o posterior. Solo usa la biblioteca estándar.
+Descarga el código desde **Code → Download ZIP**, extráelo y abre [report.html](report.html) en un navegador de escritorio actual. También sirve para redactar una incidencia sin datos adjuntos. El navegador funciona sin Python.
+
+Para usar [report.py](report.py), instala la [última versión estable de Python 3](https://www.python.org/downloads/). La versión de desarrollo figura en [`.python-version`](.python-version). Solo se usa la biblioteca estándar.
 
 ```powershell
+py -3 --version
 py -3 report.py "D:\Mods\paquete.zip"
 py -3 report.py "D:\Pruebas\A.csv" "D:\Pruebas\B.csv"
 ```
@@ -32,7 +35,7 @@ py -3 report.py "D:\Pruebas\A.csv" "D:\Pruebas\B.csv"
 An independent community project for comparing graphics mod performance and reporting reproducible issues in *Bloodlines* (2004). There is no official affiliation with the game or mod developers.
 
 - **Players** can open an issue or confirm a report. Include versions, settings, location and how often the issue occurred. English and Spanish are welcome.
-- **Testers** can open the Spanish-language `report.html` locally for an English draft. The Python CLI also prints summaries. Use `python3 report.py package.zip` or `python3 report.py A.csv B.csv`. No dependencies are required.
+- **Testers** can open the Spanish-language `report.html` locally for an English draft without installing Python. For the CLI, use the [latest stable Python 3](https://www.python.org/downloads/). Run `python3 report.py package.zip` or `python3 report.py A.csv B.csv`. No additional packages are required.
 - **Contributors** can improve a guide, translate the interface or add a test. Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick a [starter task](ROADMAP.md).
 
 The ZIP report reads metadata only. It lists the seven largest formats by compressed bytes and combines any remaining formats in one row. The `other` category covers files without a recognized extension. Percentages exclude ZIP overhead and are rounded to two decimal places. Size and CRC32 matches require further review.
