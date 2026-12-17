@@ -2,7 +2,7 @@
 
 Can we see more of the staircase around bright lights without losing the glow that gives Ocean House its atmosphere?
 
-This optional experiment halves one setting in an existing RTX Remix setup. The effect is **global** while active. Ocean House is the test location. The preset does not replace any textures or change the game's brightness, exposure or quest scripts.
+This optional experiment halves one setting in an existing RTX Remix setup. The effect is **global** while active. Ocean House is the test location. The preset leaves textures, exposure settings and quest scripts untouched. For the planned hotel-only change, see [issue #3](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/3).
 
 The helper has automated tests using synthetic configurations. The visual result and compatibility with specific Bloodlines setups still need in-game testing.
 
@@ -20,7 +20,7 @@ If the effect is absent or worse, report that too. Include the two values and yo
 
 ## Optional offline helper
 
-From the repository root, put a **copy** of your own `rtx.conf` in the ignored `local/` directory. Python 3.10+ is sufficient. Preview the proposal first.
+Create a folder named `local` in the repository root and put a **copy** of your own `rtx.conf` inside it. Git ignores this folder. Python 3.10+ is sufficient. Preview the proposal first.
 
 ```powershell
 python modules/reduced_bloom.py local/rtx.conf

@@ -2,7 +2,9 @@
 
 We are building **optional, reversible mods for the original 2004 *Vampire: The Masquerade – Bloodlines***. You play your own copy, choose which improvements to enable, and keep the story, dialogue, characters and quest choices that make Bloodlines distinctive.
 
-**We start in Santa Monica.** We are starting in the Ocean House Hotel. Can we make the edges of the staircase easier to see around bright lights while keeping the lobby dark? That is the first visual experiment. Later work will cover street lighting, NPC reactions, stealth, combat and bug fixes.
+**Our first test is in Santa Monica’s Ocean House Hotel.** Can we make the staircase easier to see around bright lights while keeping the lobby dark? We are testing a global bloom adjustment first. The next mod will target the lobby alone.
+
+Our longer-term goals include better lighting and materials, more believable NPC reactions, improved stealth and combat, a clearer interface and fixes for bugs that interrupt quests.
 
 [Try Reduced Bloom](modules/README.md) · [Build the hotel lighting mod](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/3) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
@@ -12,7 +14,7 @@ The project is in early development. There is no complete remaster or all-in-one
 
 | Component | What it does | Status |
 | --- | --- | --- |
-| [Reduced Bloom](modules/README.md) | Tries a softer halo around lights on an existing RTX Remix setup. The setting affects every area while active. | Experimental. In-game verification pending |
+| [Reduced Bloom](modules/README.md) | Halves the bloom intensity on a compatible RTX Remix setup. The setting affects every area while active. | Experimental. In-game verification pending |
 | [Ocean House lighting](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/3) | Targets the lobby staircase without changing other locations. | Planned · looking for contributors |
 | [Ocean House route](https://github.com/Bruno-Wellick/vtmb-community-tools/pull/2) | Gives two players the same 60-second route for comparing a change. | Draft awaiting player feedback |
 | [Offline report](docs/testing.md) | Summarizes frame times and ZIP metadata, or drafts a bug report. | Available now |
