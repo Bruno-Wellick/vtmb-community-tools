@@ -1,48 +1,38 @@
-# VTMB Community Tools
+# VTMB Community Remaster
 
-**[Español](#español) · [English](#english) · [Contributing / Colaborar](CONTRIBUTING.md) · [First tasks / Primeras tareas](ROADMAP.md)**
+We are building **optional, reversible mods for the original 2004 *Vampire: The Masquerade – Bloodlines***. You play your own copy, choose which improvements to enable, and keep the story, dialogue, characters and quest choices that make Bloodlines distinctive.
 
-## Español
+**We start in Santa Monica.** We are starting in the Ocean House Hotel. Can we make the edges of the staircase easier to see around bright lights while keeping the lobby dark? That is the first visual experiment. Later work will cover street lighting, NPC reactions, stealth, combat and bug fixes.
 
-Este proyecto independiente ayuda a comparar el rendimiento y documentar errores de los mods gráficos de *Vampire: The Masquerade – Bloodlines* (2004). Queremos que dos personas con equipos distintos puedan repetir una prueba y entender qué cambió.
+[Try the first experiment](modules/README.md) · [See the roadmap](ROADMAP.md) · [Help test Ocean House](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/1) · [Contribute](CONTRIBUTING.md)
 
-No hay afiliación oficial con Safemilk, CattoSalad, NVIDIA ni los titulares del juego. Aquí se comparten herramientas propias, documentación e informes resumidos. El juego y los mods se consiguen a través de sus respectivas fuentes.
+## What can I play today?
 
-### Primera contribución en cinco minutos
+The project is in early development. There is no complete remaster or all-in-one installer yet. The repository name, `vtmb-community-tools`, dates from the project's original reporting tools.
 
-1. **Si juegas**, busca el fallo en Issues. Si ya existe, comenta si puedes repetirlo en tu equipo. Si es nuevo, usa el formulario *Bug report*. Indica versiones, ubicación, pasos y frecuencia.
-2. **Si mides el rendimiento**, usa *Performance* para compartir el resumen. Conserva los archivos originales en tu ordenador.
-3. **Si haces arte, traduces o programas**, elige una [tarea](ROADMAP.md) o abre una *Proposal*. Acordemos primero el alcance de los cambios grandes.
+| Component | What it does | Status |
+| --- | --- | --- |
+| [Reduced Bloom](modules/README.md) | Tries a softer halo around lights on an existing RTX Remix setup. The setting affects every area while active. | Experimental. In-game verification pending |
+| [Ocean House route](https://github.com/Bruno-Wellick/vtmb-community-tools/pull/2) | Gives two players the same 60-second route for comparing a change. | Draft awaiting player feedback |
+| [Offline report](docs/testing.md) | Summarizes frame times and ZIP metadata, or drafts a bug report. | Available now |
+| [Gameplay and fixes](ROADMAP.md) | Plans for NPC perception, combat, stability and compatibility. | Planned |
 
-### Crear un informe
+## Try a change in Santa Monica
 
-Descarga el código desde **Code → Download ZIP**, extráelo y abre [report.html](report.html) en un navegador de escritorio actual. También sirve para redactar una incidencia sin datos adjuntos. Si lo prefieres, ejecuta [report.py](report.py) con Python 3.10 o posterior. Solo usa la biblioteca estándar.
+If you already use a compatible RTX Remix setup, follow the [Reduced Bloom guide](modules/README.md). It shows how to compare two settings in the same save and restore the original value. The optional Python helper writes a separate copy of your configuration. It never installs anything.
 
-```powershell
-py -3 report.py "D:\Mods\paquete.zip"
-py -3 report.py "D:\Pruebas\A.csv" "D:\Pruebas\B.csv"
-```
+If you play without RTX Remix, you can still [test the route](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/1) or [report a reproducible bug](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/new?template=01-bug.yml). Tell us where you stood, what you expected and how often the problem happened.
 
-- **ZIP.** Selecciona la descarga del mod que quieras medir. La herramienta lee los metadatos del índice y agrupa el tamaño comprimido por extensión. Igual tamaño y CRC32 solo indican una posible coincidencia. Evita borrar archivos basándote en ese dato.
-- **Rendimiento.** Selecciona un CSV de [PresentMon](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) por pasada. Debe contener al menos 100 intervalos positivos de una sola cadena de presentación, en la columna `MsBetweenPresents`. El límite es de 32 MiB por CSV. Los percentiles P95 y P99 se expresan en milisegundos. La tasa registra llamadas a Present. Los fotogramas mostrados pueden diferir.
-- **Privacidad.** El análisis se hace en tu equipo. Revisa lo que escribas antes de compartir el resumen. Omite rutas, nombres de usuario, identificadores y datos personales.
+## Build with us
 
-## English
+- **Players** can follow the written route and flag confusing landmarks or unexpected events.
+- **Artists** can identify a lighting or material problem that a small, original change could address.
+- **Developers** can pick a [milestone](ROADMAP.md), build one reversible change and document how to switch it off. Start with the [contribution guide](CONTRIBUTING.md).
 
-An independent community project for comparing graphics mod performance and reporting reproducible issues in *Bloodlines* (2004). There is no official affiliation with the game or mod developers.
+## Ownership and credits
 
-- **Players** can open an issue or confirm a report. Include versions, settings, location and how often the issue occurred. English and Spanish are welcome.
-- **Testers** can open the Spanish-language `report.html` locally for an English draft. The Python CLI also prints summaries. Use `python3 report.py package.zip` or `python3 report.py A.csv B.csv`. No dependencies are required.
-- **Contributors** can improve a guide, translate the interface or add a test. Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick a [starter task](ROADMAP.md).
+This independent fan project requires a legally obtained copy of Bloodlines for play. We distribute our own work. Obtain the game, patches and any third-party mods separately from their respective providers.
 
-The ZIP report covers metadata only. Size and CRC32 matches require further review. For performance, use a single PresentMon stream per CSV with at least 100 valid `MsBetweenPresents` intervals. P95 and P99 use nearest rank. The rate measures application presents. Keep raw files private and share only reviewed summaries.
+Useful external projects include [Safemilk's RTX Remaster](https://www.moddb.com/mods/vampire-the-masquerade-bloodlines-rtx-remaster/downloads), [CattoSalad's VTMB RTX Remix knowledge base](https://github.com/CattoSalad/VTMB-RTX-Remix) and [NVIDIA RTX Remix](https://github.com/NVIDIAGameWorks/rtx-remix). We have no official affiliation with these projects or the game's rights holders.
 
-## Links / Enlaces
-
-- [Safemilk · RTX Remaster releases](https://www.moddb.com/mods/vampire-the-masquerade-bloodlines-rtx-remaster/downloads)
-- [CattoSalad · VTMB RTX Remix knowledge base](https://github.com/CattoSalad/VTMB-RTX-Remix)
-- [NVIDIA · RTX Remix](https://github.com/NVIDIAGameWorks/rtx-remix)
-
-## License / Licencia
-
-[MIT](LICENSE) covers this project's original tools and documentation only. Game assets, third-party mods, trademarks and external projects remain outside its scope.
+The [MIT license](LICENSE) covers original contributions to this repository. Game files, external mods, trademarks and third-party assets remain with their respective owners.

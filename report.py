@@ -24,10 +24,10 @@ def archive_report(path):
             if item.file_size:
                 marks[(item.file_size, item.CRC)] += 1
     if not count:
-        raise ValueError("ZIP vacío")
+        raise ValueError("The ZIP contains no files")
     total = sum(sizes.values())
     if total > path.stat().st_size:
-        raise ValueError("El índice indica más bytes comprimidos que el tamaño del ZIP")
+        raise ValueError("Compressed sizes exceed the size of the ZIP")
     print("ZIP metadata only")
     print(f"Download {path.stat().st_size:,} bytes | Logical size {raw:,} bytes | Files {count:,}")
     print("Top file types by compressed payload, excluding ZIP overhead")
@@ -41,14 +41,14 @@ def archive_report(path):
 
 def frame_report(path):
     if path.stat().st_size > 32 * 1024 * 1024:
-        raise ValueError("Usa una pasada por CSV de hasta 32 MiB")
+        raise ValueError("Use one run per CSV, up to 32 MiB")
     frames, skipped, identity = [], 0, None
     with path.open(encoding="utf-8-sig", newline="") as src:
         head = src.readline()
         sep = next((s for s in (",", ";", "\t") if "msbetweenpresents" in
                     [v.strip().lower() for v in next(csv.reader([head], delimiter=s))]), None)
         if not sep:
-            raise ValueError("Falta MsBetweenPresents en el CSV")
+            raise ValueError("Missing MsBetweenPresents column in CSV")
         names = [v.strip().lower() for v in next(csv.reader([head], delimiter=sep))]
         fields = [names.index(k) for k in ("application", "processid", "swapchainaddress") if k in names]
         idx = names.index("msbetweenpresents")
@@ -56,10 +56,10 @@ def frame_report(path):
             if not row:
                 continue
             if len(row) != len(names):
-                raise ValueError("Fila CSV incompleta")
+                raise ValueError("Unexpected number of columns in CSV row")
             key = tuple(row[i].strip().lower() for i in fields)
             if identity is not None and key != identity:
-                raise ValueError("El CSV mezcla procesos o cadenas de presentación")
+                raise ValueError("The CSV mixes processes or swap chains")
             identity = key
             try:
                 dt = float(row[idx].replace(",", "."))
@@ -72,20 +72,20 @@ def frame_report(path):
     frames.sort()
     n = len(frames)
     if n < 100:
-        raise ValueError("Se necesitan al menos 100 intervalos válidos")
+        raise ValueError("At least 100 valid intervals are required")
     elapsed = math.fsum(frames) / 1000
     if not math.isfinite(elapsed) or elapsed <= 0 or not math.isfinite(n / elapsed):
-        raise ValueError("Duración inválida")
+        raise ValueError("Invalid duration")
     print(f"PresentMon | {n} intervals | {elapsed:.1f} s | {n/elapsed:.1f} presents/s")
     print(" | ".join(f"P{k} {frames[(k*n+99)//100-1]:.2f} ms" for k in (50, 95, 99)))
     print(f"Intervals > 1/30 s | {sum(t > 1000/30 for t in frames)} | Ignored samples {skipped}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Lee índices ZIP y CSV de PresentMon. No instala ni cambia archivos.")
-    parser.add_argument("archivos", type=Path, nargs="+", help="ZIP del mod o CSV de una pasada")
+    parser = argparse.ArgumentParser(description="Summarize ZIP metadata or PresentMon CSV runs offline. Input files are read-only.")
+    parser.add_argument("files", type=Path, nargs="+", help="Mod ZIP or one CSV per run")
     errors = 0
-    for i, path in enumerate(parser.parse_args().archivos, 1):
+    for i, path in enumerate(parser.parse_args().files, 1):
         print(f"--- {i} ---")
         try:
             if path.suffix.lower() == ".zip":
@@ -93,10 +93,10 @@ def main():
             elif path.suffix.lower() == ".csv":
                 frame_report(path)
             else:
-                raise ValueError("Usa únicamente ZIP o CSV")
+                raise ValueError("Only ZIP or CSV files are supported")
         except (OSError, EOFError, ValueError, OverflowError, csv.Error, zipfile.BadZipFile) as error:
             reason = str(error) if type(error) is ValueError else type(error).__name__
-            print("No se pudo analizar la entrada", i, "-", reason, file=sys.stderr)
+            print("Could not analyze input", i, "-", reason, file=sys.stderr)
             errors += 1
     return int(errors > 0)
 
