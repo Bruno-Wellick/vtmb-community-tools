@@ -1,39 +1,40 @@
-name: Bug report / Informar de un fallo
-description: Help someone reproduce a problem. Ayuda a reproducir un fallo.
+name: Bug report
+description: Help someone reproduce a problem in a mod or tool.
 title: "[Bug] "
 body:
   - type: markdown
     attributes:
-      value: "English or español. Use plain text. Omit private paths, raw logs, game files and mod files."
+      value: "Search for an existing report first. Keep personal details, file paths, raw logs, captures, saves, game files and mod files out of the issue."
   - type: dropdown
     id: area
     attributes:
-      label: Area / Área
+      label: Area
       options:
-        - Report tool / Herramienta
-        - Visual issue / Fallo gráfico
-        - Install or compatibility / Instalación o compatibilidad
-        - Other / Otro
+        - Graphics or lighting
+        - Gameplay or NPC behavior
+        - Installation, removal or compatibility
+        - Report tool
+        - Other
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Versions / Versiones
-      description: Tool and browser or game, patch, mod and runtime. Include only relevant versions.
+      label: Versions
+      description: Include the game, patch, active mods and runtime, or the tool and browser versions, as applicable.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps and frequency / Pasos y frecuencia
-      description: Include the location, settings and number of successful reproductions.
+      label: Steps and frequency
+      description: Give the starting location or tool screen, settings and steps. How many times did the issue occur out of how many attempts?
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: Expected and observed / Resultado esperado y observado
-      description: Say whether the problem also happens without the graphics mod if tested.
+      label: Expected and observed behavior
+      description: If you tested with the affected mod disabled, describe what changed.
     validations:
       required: true

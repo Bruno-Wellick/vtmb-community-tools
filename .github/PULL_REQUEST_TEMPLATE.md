@@ -1,11 +1,17 @@
-## Change / Cambio
+## Change
 
-What does this improve? ¿Qué mejora? Link the relevant issue if there is one.
+Link the related issue and describe what changes for players or contributors.
 
-## Checks / Pruebas
+## Verification
 
-How can another person verify this? Indica los pasos, el resultado y lo que queda sin probar.
+List the checks you ran, the results and any gaps. Separate synthetic tests from in-game observations. For a mod, include versions and steps to compare the same scene with the change enabled and disabled.
 
-- [ ] I reviewed the diff and can share everything included. He revisado el cambio y tengo permiso para compartirlo.
-- [ ] No game files, mod assets, raw captures or personal data. Sin archivos del juego, del mod, capturas en bruto ni datos personales.
-- [ ] I described any AI assistance and what I checked myself. He explicado cualquier uso de IA y qué he comprobado personalmente.
+## Compatibility and removal
+
+For a mod, list dependencies, known conflicts and how to restore the previous setup. Mention any impact on saves.
+
+## Review
+
+- [ ] I reviewed the diff and have permission to share all included work under the project license.
+- [ ] I excluded game files, third-party mod assets, raw captures, saves, secrets and personal data.
+- [ ] I disclosed any AI assistance and described what I checked myself.

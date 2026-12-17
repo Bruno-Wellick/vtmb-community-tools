@@ -64,6 +64,20 @@ class ReportTests(unittest.TestCase):
                 path.write_text(body)
                 self.assertEqual(self.cli(path)[0], 1)
 
+    def test_english_cli_help_and_errors(self):
+        help_text = io.StringIO()
+        with patch("sys.argv", ["report.py", "--help"]):
+            with contextlib.redirect_stdout(help_text), self.assertRaises(SystemExit) as exit_info:
+                report.main()
+        self.assertEqual(exit_info.exception.code, 0)
+        self.assertIn("one CSV per run", help_text.getvalue())
+        path = self.root / "private.csv"
+        path.write_text("Header\n10\n", encoding="utf-8")
+        code, _, errors = self.cli(path)
+        self.assertEqual(code, 1)
+        self.assertIn("Missing MsBetweenPresents column", errors)
+        self.assertNotIn(path.name, errors)
+
     def test_bad_file_does_not_hide_next(self):
         path = self.root / "run.csv"
         path.write_text("MsBetweenPresents\n" + "20\n" * 100)

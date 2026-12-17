@@ -14,6 +14,11 @@ const doc = {getElementById: id=>fields.get(id), querySelectorAll:()=>[]};
 const context = {TextDecoder, document:doc};
 vm.runInNewContext(html.split('<script>')[1].split('</script>')[0], context);
 
+test('the offline tool identifies its project and language', ()=>{
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /aria-label="Mod ZIP file"/);
+  assert.match(fields.get('out').value, /^## VTMB Community Remaster /);
+});
 test('issue draft has no preset hardware or user', ()=>{
   assert.match(fields.get('out').value,/\[GPU\]/);
   assert.match(fields.get('out').value,/\[version\]/);
@@ -24,11 +29,12 @@ test('PresentMon numbers and UTF-8 header',async()=>{
   assert.equal(m.fps.toFixed(1),'61.2');
   assert.equal(m.p99,25);
   assert.equal(m.skip,1);
+  assert.match(context.csvSummary(m), /^61[.]2 presents\/s .*P99 25[.]00 ms$/);
 });
 test('rejects mixed samples and truncated archives',async()=>{
   const csv='ProcessID,MsBetweenPresents\n'+'1,25\n'.repeat(100)+'2,25\n';
-  await assert.rejects(context.analyzeCSV(new Blob([csv])),/mezcla/);
-  await assert.rejects(context.inspectZip(new Blob(['bad'])),/ZIP/);
+  await assert.rejects(context.analyzeCSV(new Blob([csv])),/multiple processes or swap chains/);
+  await assert.rejects(context.inspectZip(new Blob(['bad'])),/ZIP end record is missing/);
 });
 test('ZIP64 entries with matching sizes and CRC, no names in summary',async()=>{
   const script=[

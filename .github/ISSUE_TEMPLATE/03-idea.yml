@@ -1,17 +1,23 @@
-name: Proposal / Propuesta
-description: Suggest a tool, a test, a guide or a translation. Propón una mejora.
+name: Proposal
+description: Suggest a gameplay change, visual improvement, tool, test or guide.
 title: "[Idea] "
 body:
   - type: textarea
     id: need
     attributes:
-      label: Who needs what? / ¿Qué hace falta y para quién?
+      label: What should improve?
+      description: Describe what a player or contributor experiences today and what you want to change. Name the location or tool if relevant.
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
-      label: First small change / Primer cambio concreto
-      description: Include an acceptance test and mention what you can contribute.
+      label: First small change
+      description: Suggest a change someone can test on its own. Explain how to check the result and what you can contribute.
     validations:
       required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and removal
+      description: For a mod, list any dependencies, potential conflicts and how a player could return to the original behavior. Link to external projects instead of attaching files.

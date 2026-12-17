@@ -1,36 +1,35 @@
-# Contributing / Colaborar
+# Contributing to VTMB Community Remaster
 
-English and Spanish are welcome. Puedes contribuir en español o en inglés.
+Start with [the roadmap](ROADMAP.md) and choose one change a player can see, hear or test. We use English for project documentation, code comments, interfaces, issues and pull requests. Please follow the [community guidelines](CODE_OF_CONDUCT.md).
 
-## Sin programar
+## Playtest
 
-- Busca una incidencia previa y añade datos nuevos. Para un error visual, indica el mapa, el punto de partida y cuántas veces lo has visto. Una prueba que no reproduce el fallo también ayuda.
-- Para un informe de rendimiento, fija la versión, partida, recorrido, resolución y modo de energía. Espera a que termine la carga y mide el mismo tramo durante 60 segundos. Repite tres veces cuando puedas. Anota cualquier cambio en DLSS, HDR o generación de fotogramas. Cambia una sola variable al comparar.
-- Para arte y diseño, sugiere un problema de iluminación, legibilidad o coherencia visual con una forma de comprobarlo. Si quieres aportar modelos o texturas a otro proyecto, consulta primero a sus responsables. Aquí no se alojan recursos del juego ni de otros mods.
+1. Try the [Ocean House route](https://github.com/Bruno-Wellick/vtmb-community-tools/pull/2). You can help without installing anything new. Follow the directions without coaching and note where you lose your bearings.
+2. Share the landmark, elapsed time, game version, active patch and unexpected events in [issue #1](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/1). A failed attempt can reveal a problem with the guide.
+3. For a visual change, compare the same save and camera angle before, after and once restored. For frame times, follow the [measurement guide](docs/testing.md).
 
-## Code and docs / Código y guías
+## Develop a module or fix
 
-1. Find or open an issue. Comment with your intended scope so others can coordinate. Busca una tarea y explica qué parte harás.
-2. Fork the repo, create a branch, and make one focused change. Trabaja en tu copia y en una rama propia.
-3. For code changes, run the checks below. Use synthetic data. Para cambios de código, prueba con datos ficticios.
-4. Open a pull request against `main`. Link the issue, share your tests, and disclose any AI assistance. Incluye lo que probaste y lo que queda pendiente.
-5. A maintainer reviews the result, asks for changes or merges. La persona responsable revisa y decide qué se incorpora.
+1. Search [existing issues](https://github.com/Bruno-Wellick/vtmb-community-tools/issues) and pull requests. Explain the scope before starting large changes. Use the Proposal form for new ideas.
+2. Fork the repository if needed. Create a branch from current `main` and keep the change focused. Preserve other contributors' work.
+3. Place original, shareable changes in `modules/`. Describe the player-facing effect, required versions, how to enable it, what it changes, how to restore the previous state and how to reproduce any bug it fixes.
+4. Keep experiments isolated from the original installation. Use a disposable test copy for any installation check. Never overwrite another mod or assume a save is safe to modify.
+5. Run both checks below. Test the affected workflow manually when possible. Mark every untested game version or dependency explicitly.
+6. Open a pull request against `main`. Link the issue, disclose AI assistance, describe your own verification and leave the merge to a maintainer.
 
-### Local checks / Pruebas
+## Local checks
 
-Use Python 3.10+ and Node.js 20+ available on your PATH. On Windows, use `python` in place of `python3` if needed. No packages to install.
+Use Python 3.10+ and Node.js 20+ on your PATH. Both checks run offline with synthetic data and require no extra packages.
 
 ```sh
 python3 -m unittest discover -s tests -v
 node --test tests/browser.test.cjs
 ```
 
-The JavaScript checks cover calculations and basic draft generation. Review the interface manually after visual changes. If you only edit documentation, check links and examples.
+On Windows use `python` in place of `python3` if needed. For the report UI, also open [report.html](report.html) locally and check the draft, error messages, reset and download. For documentation, check links and examples.
 
-## Boundaries / Límites
+## What stays local
 
-- Submit original work you can share under the [project license](LICENSE). Keep game files, mod archives, third-party assets, saved games, full reports containing private data, and raw captures out of Git and issue attachments.
-- Comparte solo material propio o autorizado. Revisa el contenido incluso si usas IA. Usa las pruebas como respaldo de tus conclusiones. No atribuyas a los desarrolladores decisiones que no hayan confirmado.
-- Report suspected security problems privately to the maintainers if private reporting is enabled. Never publish secrets, crash dumps or personal information.
+Keep game files, reconstructed game code, third-party mods and their assets, personal paths, saves, raw logs, captures, configuration files and credentials out of commits, CI and issue attachments. The ignored `local/` directory is available for private test inputs. Share a reviewed summary only.
 
-See [community guidelines](CODE_OF_CONDUCT.md).
+Submit original work you can share under the [project license](LICENSE). Link to outside dependencies and give credit. Use private reporting for suspected security issues when available.

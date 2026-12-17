@@ -1,38 +1,40 @@
-name: Performance / Rendimiento
-description: Share a measured test. Comparte mediciones reales.
+name: Performance
+description: Share measurements from a repeatable in-game test.
 title: "[Performance] "
 body:
   - type: markdown
     attributes:
-      value: "Paste a summary, never an entire CSV. Pega el resumen sin datos personales ni archivos adjuntos."
+      value: "Share a reviewed text summary only. Keep CSVs, captures, logs and personal information on your device."
   - type: input
     id: versions
     attributes:
-      label: Game, patch, mod, runtime / Versiones
+      label: Game, patch, mod and runtime versions
     validations:
       required: true
   - type: input
     id: system
     attributes:
-      label: GPU, VRAM, CPU, RAM, OS, driver, power mode / Equipo
+      label: GPU, VRAM, CPU, RAM, OS, driver and power mode
     validations:
       required: true
   - type: textarea
     id: route
     attributes:
-      label: Route and settings / Recorrido y ajustes
-      description: Map, start and end points, duration, resolution, upscaling, frame generation and any FPS cap.
+      label: Route and settings
+      description: Include the map, start and end points, duration, resolution, upscaling, HDR, frame generation and any FPS cap.
     validations:
       required: true
   - type: textarea
     id: metrics
     attributes:
-      label: Measurements / Mediciones
-      description: One line per run. State the measurement tool. Include P95 and P99 in milliseconds when available.
+      label: Measurements
+      description: Name the measurement tool. Aim for three 60-second runs per setting. Give one line per run with P95 and P99 in milliseconds when available.
     validations:
       required: true
   - type: textarea
     id: interpretation
     attributes:
-      label: Observations and limitations / Observaciones y límites
-      description: Which single setting changed? What remains uncertain?
+      label: Observations and limitations
+      description: Which single variable changed between configurations? What did you observe and what remains uncertain?
+    validations:
+      required: true

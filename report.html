@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Bloodlines · Informe de pruebas</title>
+<title>VTMB Community Remaster · Test report</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#f5eee6;--sub:#c0b9ba;--line:#44383c;--hint:#ff9e95;--panel:#1b181c;--light:#8edfcf}
@@ -56,49 +56,49 @@ hr{border:none;border-top:1px solid var(--line);margin:20px 0}
 @media(max-width:760px){.grid,.fields{grid-template-columns:1fr}.row{gap:9px}header{margin-bottom:20px}button{margin:4px 4px 4px 0}main{width:92%}}
 </style>
 <main>
-<header><small>VTMB Community Tools &nbsp; / &nbsp; Pruebas independientes</small><span class="tag">Análisis local · Sin conexión</span></header>
-<h1>Informe de pruebas</h1>
-<p class="lead">Elige el ZIP del mod, una captura de rendimiento o ambos. Obtendrás un borrador para una incidencia en GitHub. Los archivos se quedan en tu equipo.</p>
+<header><small>VTMB Community Remaster &nbsp; / &nbsp; Testing</small><span class="tag">Offline analysis</span></header>
+<h1>Test report</h1>
+<p class="lead">Draft a GitHub issue from a mod archive, a performance capture or your own observations. Your files stay on this device.</p>
 <div class="grid">
 <section>
-<b class="num">01 &nbsp; / &nbsp; Descarga</b>
-<h2>¿Qué ocupa más?</h2>
-<p>Selecciona el ZIP original de la alfa. Se lee su índice sin instalar, ejecutar ni descomprimir el contenido.</p>
-<div class="drop"><input id="zip" type="file" accept=".zip" aria-label="Archivo ZIP del mod"></div>
+<b class="num">01 &nbsp; / &nbsp; Mod archive</b>
+<h2>What takes up the most space?</h2>
+<p>Select the original ZIP file. This tool reads the archive index without extracting, installing or running any files.</p>
+<div class="drop"><input id="zip" type="file" accept=".zip" aria-label="Mod ZIP file"></div>
 <div role="status" id="zstatus" class="status"></div>
 <div id="zresult"></div>
-<details><summary>Cómo interpretar los resultados</summary><p>El gráfico reparte el tamaño comprimido de los archivos por extensión. El ZIP también tiene cabeceras e índices. El tamaño lógico descomprimido excluye el espacio adicional del sistema de archivos.</p><p>Si dos entradas declaran el mismo tamaño y CRC32, merece la pena revisarlas. La coincidencia no demuestra que sean idénticas ni que sobren. Algunas rutas diferentes pueden ser necesarias. El informe excluye nombres de archivo y rutas del ZIP.</p></details>
+<details><summary>How to read the chart</summary><p>The chart groups compressed file sizes by extension. The ZIP also contains headers and indexes. The uncompressed size excludes file system overhead.</p><p>Entries with matching sizes and CRC32 values merit a closer look. Different files can share those values, and the game may need the same file at multiple paths. The report omits file names and paths from the archive.</p></details>
 </section>
 <section>
-<b class="num">02 &nbsp; / &nbsp; Rendimiento</b>
-<h2>¿Dónde hay tirones?</h2>
-<p>Usa un CSV de PresentMon por pasada con la columna <code>MsBetweenPresents</code>. Para comparar A y B, repite el trayecto y cambia un solo ajuste.</p>
-<div class="drop"><input id="a" type="file" accept=".csv" aria-label="CSV de la prueba A"></div>
+<b class="num">02 &nbsp; / &nbsp; Performance</b>
+<h2>How steady are frame times?</h2>
+<p>Use one PresentMon CSV per run with the <code>MsBetweenPresents</code> column. To compare A and B, repeat the same route and change one setting.</p>
+<div class="drop"><input id="a" type="file" accept=".csv" aria-label="Run A CSV file"></div>
 <div role="status" id="astatus" class="status"></div>
-<label>Prueba A<input id="aname" placeholder="Ej. Ocean House, 1080p, DLSS Quality, FG off"></label>
-<div class="drop"><input id="b" type="file" accept=".csv" aria-label="CSV de la prueba B opcional"></div>
+<label>Run A<input id="aname" placeholder="Ocean House, 1080p, DLSS Quality, frame generation off"></label>
+<div class="drop"><input id="b" type="file" accept=".csv" aria-label="Run B CSV file (optional)"></div>
 <div role="status" id="bstatus" class="status"></div>
-<label>Prueba B · Opcional<input id="bname" placeholder="Ej. Same route, DLSS Balanced"></label>
-<details><summary>Qué significa P99</summary><p>Un P99 de 30 ms indica que al menos el 99 % de los intervalos entre llamadas a Present dura como máximo 30 ms. Si sube mucho al cambiar un ajuste, revisa los tirones. Esta métrica mide la cadencia de la aplicación. La pantalla puede mostrar otra cadencia.</p></details>
+<label>Run B (optional)<input id="bname" placeholder="Same route, DLSS Balanced"></label>
+<details><summary>What does P99 mean?</summary><p>A P99 of 30 ms means that at least 99% of intervals between Present calls lasted 30 ms or less. If P99 increases sharply after a change, check for stuttering. The rate measures how often the application calls Present. The display may show frames at a different rate.</p></details>
 </section>
 </div>
 <section id="report">
-<b class="num">03 &nbsp; / &nbsp; Para compartir</b>
-<h2>Borrador para GitHub</h2>
-<p>También puedes describir un fallo sin adjuntar archivos. Completa los campos entre corchetes, revisa las versiones y elimina cualquier dato personal antes de compartir el texto en GitHub.</p>
+<b class="num">03 &nbsp; / &nbsp; Share findings</b>
+<h2>Draft a GitHub issue</h2>
+<p>You can report a problem without selecting any files. Fill in the missing details, check version numbers and remove personal information before sharing the text on GitHub.</p>
 <div class="fields">
-<label>Versión del mod<input id="release" placeholder="Versión utilizada" maxlength="60"></label>
-<label>GPU<input id="gpu" placeholder="Modelo y VRAM" maxlength="120"></label>
-<label>Juego, parche, configuración de Remix<input id="patch" placeholder="Ej. GOG, UP Basic [version], bundled runtime"></label>
-<label>Entorno y memoria gráfica máxima observada<input id="pc" placeholder="Windows, driver, RAM, VRAM peak, power mode"></label>
+<label>Mod version<input id="release" placeholder="Version tested" maxlength="60"></label>
+<label>GPU<input id="gpu" placeholder="Model and VRAM" maxlength="120"></label>
+<label>Game, patch and runtime settings<input id="patch" placeholder="GOG, UP Basic [version], bundled runtime"></label>
+<label>System and peak VRAM usage<input id="pc" placeholder="Windows, driver, RAM, peak VRAM, power mode"></label>
 </div>
-<label>Zona, pasos para reproducir el fallo, resultado esperado y observado<textarea id="notes" placeholder="Escribe aquí tus observaciones verificadas. No se incluyen rutas de archivos automáticamente."></textarea></label>
+<label>Location, steps to reproduce, expected and actual results<textarea id="notes" placeholder="Describe what you observed. Omit private details and file paths."></textarea></label>
 <hr>
-<div class="row"><strong lang="en">Issue draft</strong><div><button id="copy">Copiar texto</button><button id="save" class="alt">Guardar .txt</button></div></div>
-<textarea id="out" readonly aria-label="Borrador para revisar" lang="en" rows="12"></textarea>
+<div class="row"><strong>Issue draft</strong><div><button id="copy">Copy text</button><button id="save" class="alt">Save .txt</button></div></div>
+<textarea id="out" readonly aria-label="Issue draft for review" rows="12"></textarea>
 <p class="status" role="status" id="notice"></p>
 </section>
-<footer><span>Herramienta independiente · Sin envío automático · Al cerrar la pestaña se pierden los datos.</span><button class="alt" id="reset">Limpiar sesión</button></footer>
+<footer><span>Nothing is sent automatically. Save your draft before closing the tab.</span><button class="alt" id="reset">Clear session</button></footer>
 </main>
 <script>
 'use strict';
@@ -107,12 +107,12 @@ const state = {zip:null,a:null,b:null};
 const seq = {zip:0,a:0,b:0};
 const fixed=(n,k=2)=>n.toFixed(k);
 const gib=n=>fixed(n/1073741824,3);
-const pretty=n=>n>=1073741824?gib(n)+' GiB':n>=1048576?fixed(n/1048576)+' MiB':n.toLocaleString('es-ES')+' B';
+const pretty=n=>n>=1073741824?gib(n)+' GiB':n>=1048576?fixed(n/1048576)+' MiB':n.toLocaleString('en-US')+' B';
 function status(id,msg,bad=false){
   el(id).textContent=msg;
   el(id).classList.toggle('bad',bad);
 }
-function need(cond,msg='Índice ZIP incompleto o incompatible.'){if(!cond) throw new Error(msg)}
+function need(cond,msg='The ZIP index is incomplete or unsupported.'){if(!cond) throw new Error(msg)}
 async function part(file,offset,count){
   need(Number.isSafeInteger(offset)&&offset>=0&&count>=0&&offset+count<=file.size);
   const bytes=await file.slice(offset,offset+count).arrayBuffer();
@@ -126,8 +126,8 @@ async function inspectZip(file){
   const tail=await part(file,file.size-length,length);
   let p=length-22;
   while(p>=0 && !(u32(tail,p)===0x06054b50 && p+22+u16(tail,p+20)===length))p--;
-  need(p>=0,'No se encontró el final del ZIP. Comprueba que se haya descargado por completo.');
-  need(!u16(tail,p+4)&&!u16(tail,p+6)&&u16(tail,p+8)===u16(tail,p+10),'Los ZIP divididos en partes no son compatibles.');
+  need(p>=0,'The ZIP end record is missing. Check that the download finished.');
+  need(!u16(tail,p+4)&&!u16(tail,p+6)&&u16(tail,p+8)===u16(tail,p+10),'Split ZIP archives are unsupported.');
   let count=u16(tail,p+10), bytes=u32(tail,p+12), start=u32(tail,p+16);
   const end=file.size-length+p;
   const locator=end>=20?await part(file,end-20,20):null;
@@ -138,7 +138,7 @@ async function inspectZip(file){
     count=u64(record,32); bytes=u64(record,40); start=u64(record,48);
     need(u64(record,24)===count);
   }
-  need(bytes<=128*1024*1024&&count<=700000,'El índice excede el límite local de 128 MiB o 700 000 entradas.');
+  need(bytes<=128*1024*1024&&count<=700000,'The ZIP index exceeds 128 MiB or 700,000 entries.');
   need(start+bytes<=end && count*46<=bytes);
   const dir=await part(file,start,bytes);
   const formats=new Map(), fingerprints=new Map();
@@ -163,7 +163,7 @@ async function inspectZip(file){
         }
         j=stop;
       }
-      need(found,'Faltan los tamaños ZIP64 de una entrada.');
+      need(found,'A ZIP64 entry is missing its size fields.');
     }
     const last=Math.min(32,nl),nameEnd=dec.decode(new Uint8Array(dir.buffer,x-last,last));
     pos=next;
@@ -180,26 +180,26 @@ async function inspectZip(file){
       fingerprints.set(key,n+1);
     }
   }
-  need(items>0,'El ZIP está vacío.');
+  need(items>0,'The ZIP contains no files.');
   const types=[...formats].sort((a,b)=>b[1]-a[1]).slice(0,7);
   return {size:file.size,items,raw,packed,groups,extras,types};
 }
 function renderZip(z){
   const root=el('zresult');root.replaceChildren();
   const dl=document.createElement('dl');
-  for(const [key,val] of [['Descarga',pretty(z.size)],['Descomprimido',pretty(z.raw)],['Archivos',z.items.toLocaleString('es-ES')]]){
+  for(const [key,val] of [['Download size',pretty(z.size)],['Uncompressed size',pretty(z.raw)],['Files',z.items.toLocaleString('en-US')]]){
     const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=key;d.textContent=val;dl.append(t,d);
   }
   root.append(dl);
-  const h=document.createElement('h3');h.textContent='Principales formatos por tamaño comprimido';root.append(h);
+  const h=document.createElement('h3');h.textContent='Top file types by compressed size';root.append(h);
   const chart=document.createElement('div');chart.className='hist';
   for(const [type,size] of z.types){
     const r=document.createElement('div');r.className='hrow';
     const name=document.createElement('span'),track=document.createElement('div'),bar=document.createElement('i'),percent=document.createElement('span');
-    const share=size*100/(z.packed||1);name.textContent=type==='other'?'Otros':type;
-    percent.textContent=fixed(share,1)+' %';bar.style.width=share+'%';track.append(bar);r.append(name,track,percent);chart.append(r);
+    const share=size*100/(z.packed||1);name.textContent=type==='other'?'Other':type;
+    percent.textContent=fixed(share,1)+'%';bar.style.width=share+'%';track.append(bar);r.append(name,track,percent);chart.append(r);
   }
-  const msg=document.createElement('p');msg.textContent='Grupos con igual tamaño y CRC32 (sin vacíos) · '+z.groups+'. Son pistas para revisar. No borres archivos.';
+  const msg=document.createElement('p');msg.textContent='Groups of nonempty files with matching sizes and CRC32 values: '+z.groups+'. Review these matches before drawing conclusions. Keep all files in place.';
   root.append(chart,msg);
 }
 function cols(line,sep){
@@ -209,42 +209,42 @@ function cols(line,sep){
     if(c==='"'){if(quoted&&line[i+1]==='"'){s+='"';i++}else quoted=!quoted}
     else if(c===sep&&!quoted){out.push(s.trim());s=''}else s+=c;
   }
-  need(!quoted,'El CSV contiene una fila entrecomillada incompleta.');
+  need(!quoted,'A CSV row has an unclosed quote.');
   out.push(s.trim());return out;
 }
 async function analyzeCSV(file){
-  need(file.size<=32*1024*1024,'Usa una pasada de 60 s en un CSV de hasta 32 MiB.');
+  need(file.size<=32*1024*1024,'Use one 60-second run per CSV file, up to 32 MiB.');
   const lines=(await file.text()).replace(/^\uFEFF/,'').trim().split(/\r?\n/);
   const head=lines.shift()||'';
   const sep=[',',';','\t'].find(s=>cols(head,s).some(v=>v.toLowerCase()==='msbetweenpresents'));
-  need(sep,'Falta la columna MsBetweenPresents. Usa PresentMon de consola y un CSV por recorrido.');
+  need(sep,'The CSV is missing the MsBetweenPresents column. Use the PresentMon console application to record one file per run.');
   const keys=cols(head,sep).map(k=>k.toLowerCase()),index=keys.indexOf('msbetweenpresents');
   const ids=['application','processid','swapchainaddress'].map(v=>keys.indexOf(v)).filter(i=>i>=0);
   const frames=[];let baseline=null,skip=0;
   for(const line of lines){
     if(!line.trim())continue;
     const row=cols(line,sep);
-    need(row.length===keys.length,'Hay una fila con un número incorrecto de columnas.');
+    need(row.length===keys.length,'A CSV row has the wrong number of columns.');
     const key=JSON.stringify(ids.map(i=>row[i].toLowerCase()));
     if(baseline===null)baseline=key;
-    need(key===baseline,'El CSV mezcla procesos o cadenas de presentación. Filtra la del juego y vuelve a cargarlo.');
+    need(key===baseline,'The CSV contains multiple processes or swap chains. Filter to a single game swap chain and try again.');
     const raw=row[index].replace(',','.');
     const t=Number(raw);
     if(t>0&&Number.isFinite(t))frames.push(t);else skip++;
   }
-  need(frames.length>=100,'Hay menos de 100 intervalos válidos. Graba un recorrido más largo.');
+  need(frames.length>=100,'The CSV needs at least 100 valid intervals. Record a longer run.');
   frames.sort((a,b)=>a-b);
   const n=frames.length,total=frames.reduce((a,b)=>a+b,0);
-  need(Number.isFinite(total)&&Number.isFinite(1000*n/total),'Valores de tiempo no válidos.');
+  need(Number.isFinite(total)&&Number.isFinite(1000*n/total),'Invalid timing data.');
   const p=q=>frames[Math.ceil(q*n/100)-1];
   return {n,skip,seconds:total/1000,fps:1000*n/total,p50:p(50),p95:p(95),p99:p(99),slow:frames.filter(t=>t>1000/30).length};
 }
 function csvSummary(m){
-  return fixed(m.fps,1)+' FPS · P50 '+fixed(m.p50)+' ms · P95 '+fixed(m.p95)+' ms · P99 '+fixed(m.p99)+' ms';
+  return fixed(m.fps,1)+' presents/s · P50 '+fixed(m.p50)+' ms · P95 '+fixed(m.p95)+' ms · P99 '+fixed(m.p99)+' ms';
 }
 function draft(){
   const v=id=>el(id).value.trim(),z=state.zip,has=!!(z||state.a||state.b);
-  const title='Bloodlines RTX Remaster '+(v('release')||'[version]');
+  const title='VTMB Community Remaster '+(v('release')||'[version]');
   const lines=['## '+title];
   if(!has)lines.push('', 'Visual issue · '+(v('gpu')||'[GPU]'),v('patch')||'[game, patch and runtime]',v('pc')||'[system details]');
   if(has){
@@ -265,7 +265,7 @@ function draft(){
         lines.push(id.toUpperCase()+' · '+(v(id+'name')||'[add route and settings]'),csvSummary(m),
           fixed(m.seconds,1)+' s across '+m.n+' intervals. '+m.slow+' above 33.33 ms. '+m.skip+' invalid or non-positive samples ignored.');
       }
-      lines.push('Method: PresentMon MsBetweenPresents, nearest-rank percentiles. FPS is the application present rate, not a count of displayed frames.');
+      lines.push('Method: PresentMon MsBetweenPresents, nearest-rank percentiles. The rate measures application Present calls per second. Displayed frame rates may differ.');
     }
   }
   if(v('notes'))lines.push('',v('notes'));
@@ -276,14 +276,14 @@ for(const [id,input] of [['zip','zip'],['a','a'],['b','b']]){
   el(input).addEventListener('change',async()=>{
     const file=el(input).files[0],ticket=++seq[id],stat=(id==='zip'?'z':id)+'status';
     state[id]=null;if(id==='zip')el('zresult').replaceChildren();draft();
-    status(stat,file?'Leyendo en tu equipo…':'');
+    status(stat,file?'Reading local file…':'');
     if(!file)return;
     try{
       const data=await (id==='zip'?inspectZip(file):analyzeCSV(file));
       if(ticket!==seq[id])return;
       state[id]=data;
-      if(id==='zip'){status(stat,'Índice leído');renderZip(data)}
-      else status(stat,csvSummary(data)+'\n'+fixed(data.seconds,1)+' s · '+data.n+' intervalos · '+data.skip+' omitidos');
+      if(id==='zip'){status(stat,'ZIP index loaded');renderZip(data)}
+      else status(stat,csvSummary(data)+'\n'+fixed(data.seconds,1)+' s · '+data.n+' intervals · '+data.skip+' skipped');
     }catch(error){if(ticket===seq[id])status(stat,error.message,true)}
     if(ticket===seq[id])draft();
   });
@@ -295,12 +295,12 @@ el('reset').onclick=()=>{
   el('zresult').replaceChildren();draft();
 };
 el('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(el('out').value);status('notice','Borrador copiado.')}
-  catch{el('out').focus();el('out').select();status('notice','Pulsa Ctrl+C para copiar la selección.')}
+  try{await navigator.clipboard.writeText(el('out').value);status('notice','Draft copied.')}
+  catch{el('out').focus();el('out').select();status('notice','Copy the selected text with Ctrl+C or Command+C.')}
 };
 el('save').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('out').value],{type:'text/plain;charset=utf-8'}));
-  a.download='Bloodlines-informe.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.download='VTMB-test-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 draft();
 </script>
