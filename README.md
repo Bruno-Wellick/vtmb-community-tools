@@ -2,7 +2,7 @@
 
 We are building **optional, reversible mods for the original 2004 *Vampire: The Masquerade – Bloodlines***. You play your own copy, choose which improvements to enable, and keep the story, dialogue, characters and quest choices that make Bloodlines distinctive.
 
-**Our first test is in Santa Monica’s Ocean House Hotel.** Can we make the staircase easier to see around bright lights while keeping the lobby dark? We are testing a global bloom adjustment first. The next mod will target the lobby alone.
+**Our first test is in Santa Monica’s Ocean House Hotel.** Can we make the staircase easier to see around bright lights while keeping the lobby dark? We are testing a global bloom adjustment and a separate pair of lights attached to the stair meshes.
 
 Our longer-term goals include better lighting and materials, more believable NPC reactions, improved stealth and combat, a clearer interface and fixes for bugs that interrupt quests.
 
@@ -15,7 +15,7 @@ The project is in early development. There is no complete remaster or all-in-one
 | Component | What it does | Status |
 | --- | --- | --- |
 | [Reduced Bloom](modules/README.md) | Halves the bloom intensity on a compatible RTX Remix setup. The setting affects every area while active. | Experimental. In-game verification pending |
-| [Ocean House lighting](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/3) | Targets the lobby staircase without changing other locations. | Planned · looking for contributors |
+| [Ocean House lighting](docs/santa-monica/lighting.md) | Rehearse removal offline or build two local stair lights from verified private mesh anchors. | Experimental · player checks pending |
 | [Ocean House route](https://github.com/Bruno-Wellick/vtmb-community-tools/pull/2) | Gives two players the same 60-second route for comparing a change. | Draft awaiting player feedback |
 | [Offline report](docs/testing.md) | Summarizes frame times and ZIP metadata, or drafts a bug report. | Available now |
 | [Gameplay and fixes](ROADMAP.md) | Plans for NPC perception, combat, stability and compatibility. | Planned |
