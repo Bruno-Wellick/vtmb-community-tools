@@ -1,6 +1,48 @@
 # Ocean House staircase lighting
 
-**Offline prototype for [issue #3](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/3).** The goal is to make the lower stair edges easier to distinguish while the lobby stays dark. No game, patch, mod or RTX Remix build has been verified. There is no game installation step yet.
+**Experimental work for [issue #3](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/3).** Two small warm lights above the second steps aim to make the lower edges easier to distinguish. The lobby should stay dark. The change preserves the original mesh draws and leaves exposure, bloom, map scripts, dialogue and saves alone. [Reduced Bloom](../../modules/README.md) is a separate global experiment.
+
+The [Remix builder](../../modules/ocean_house/remix.py) needs two verified mesh anchors from your own test project. This repository ships no captured identifiers, assets or ready-to-install package. The offline demo below works without a game. Player acceptance is still pending.
+
+## Rebuild on a disposable copy
+
+The private trial used the original Steam build 242386, Proton Experimental, RTX Remix x86 Runtime 1.6.1 and OpenUSD 26.11. It used the Runtime capture and mod interfaces directly. Other game builds, patches, existing mod stacks, Toolkit projects and native Windows remain unverified. Keep all local inputs, paths, captures and generated files private.
+
+1. **Capture with replacements disabled.** In an otherwise empty test project, record the interior facing both stairs, a view to each side, a fresh center load and an independent street control. Match the same event state. Keep camera height and optics fixed. Inspect the first four tread surfaces on each side. Reject occluded, incomplete or ambiguous matches.
+2. **Verify scope.** Resolve the drawn instances back to their mesh definitions. Each staircase needs its own nonzero 16-digit geometry hash. Confirm exactly one placement per interior view, unchanged vertices, indices and transform, and no use in the outside control. Check for hidden instances, animation, other levels and conflicting mesh replacements. A hash can match every draw of that mesh, even in another room. An instance suffix cannot restrict the match.
+3. **Place the lights.** In the Z-up capture, start 26 scene units above the center sample of each second tread. Check clear paths to the first three steps. Convert each point to object space with the inverse of the corresponding draw's composed world transform. Transform back and verify the original point. Account for the capture's handedness once.
+4. **Build in memory.** Run the following in a trusted local Python 3.10+ inspection script after the checks above. Supply lower-case geometry hashes and three finite floats per local center. The builder checks syntax, bounds, distinct hashes and Runtime version. The caller must establish provenance and uniqueness. Never use identifiers from tests.
+
+```python
+from modules.ocean_house.remix import StairAnchor
+from tools.ocean_house.transient import StairPreview
+
+trial = StairPreview(
+    StairAnchor(left_hash, tuple(left_local_center)),
+    StairAnchor(right_hash, tuple(right_local_center)),
+    runtime="1.6.1",
+)
+layer = trial.preview()
+```
+
+5. **Preview and enable.** Review the ASCII USDA bytes locally. Each mesh should retain its original draw and have one sphere light of radius 3 and intensity 8. The [Linux helper](../../tools/ocean_house/transient.py) provides a sealed, verified memory file inside `with trial.activate(enabled=True) as fd:`. Its default is off and yields `None`. Only a separate, trusted launcher can use the descriptor. In a fresh temporary game tree, pass it to Bubblewrap with `pass_fds=(fd,)` and `--ro-bind-data FD /game/rtx-remix/mods/private-landing/mod.usda`, substituting the descriptor number for `FD`. Use a new empty mod directory. Never cover an existing file or follow a link. Enable replacement assets and meshes in all three runs. Start a separate process per run and vary only the layer.
+6. **Disable and verify.** Wait for the isolated process to exit and discard its mount before leaving the context. The helper closes its descriptor on success and on exceptions. A running child can retain a copy. Start again without the mount, with the same settings. Compare both flights and the street. No save edit is needed.
+
+See NVIDIA's [versioned lighting guide](https://docs.omniverse.nvidia.com/kit/docs/rtx_remix/1.6.1-0/docs/howto/learning-lighting.html), [asset hashes](https://docs.omniverse.nvidia.com/kit/docs/rtx_remix/1.6.1-0/docs/howto/learning-assets.html), [USD loader](https://github.com/NVIDIAGameWorks/dxvk-remix/blob/0a6cd5b1ee814ec390c358e0c9c32ece8895ddc0/src/dxvk/rtx_render/rtx_mod_usd.cpp#L1285-L1406) and [mesh-relative placement](https://github.com/NVIDIAGameWorks/dxvk-remix/blob/0a6cd5b1ee814ec390c358e0c9c32ece8895ddc0/src/dxvk/rtx_render/rtx_scene_manager.cpp#L1040-L1073).
+
+## What the real renderer showed
+
+In a disposable Linux session, each interior view showed the same four sampled steps on each side. The two mesh anchors were absent from one street capture. The trial used a fixed starting position, two virtual camera offsets and new processes for off, on and restored off. The legacy GUI workaround, disabled 3D sky, DX level 70 request and global vertex-color diagnostic stayed fixed. These settings differ from stock rendering.
+
+The table gives the mean absolute difference between adjacent rows of 8-bit luma in two rectangular bands around the lower stairs. Larger values indicate more vertical contrast in that part of the frame. The bands can include other objects. Each cell lists off / on / restored off.
+
+| Renderer view | Left band | Right band | Mean luma elsewhere |
+| --- | --- | --- | --- |
+| Center | 5.13 / 6.04 / 5.13 | 1.28 / 2.33 / 1.28 | 40.16 / 41.82 / 40.16 |
+| Left | 9.17 / 9.30 / 9.17 | 1.00 / 2.81 / 1.00 | 40.37 / 42.02 / 40.38 |
+| Right | 2.08 / 3.83 / 2.08 | 2.29 / 2.45 / 2.29 | 40.01 / 41.63 / 40.00 |
+
+Contrast rose in both bands from all three angles. The rest of the frame also brightened slightly. The measured gradients returned to baseline to two decimal places. The street varied between launches, including with the layer removed. A second street series with an empty layer, the lights and an empty layer showed identical gradients to two decimal places. This covers one view in one other location. A moving player can lose a light when the renderer stops drawing its mesh. Check for sudden changes while turning. No campaign save was loaded.
 
 ## Try the synthetic layer
 
@@ -21,15 +63,7 @@ python -m tools.ocean_house status
 
 Initialization requires a fresh project. To repeat with a new name, append `--project trial2` to **every** command. Run one command at a time. The tool refuses overwrites, links and even whitespace changes to either generated file. If verification fails, preserve the files for inspection and use a new project. Never copy demo files into a game or mod.
 
-## What unlocks a real layer?
-
-Provide a disposable, self-contained Remix project in `local/sm/in/` or explicitly designate a test copy. Keep all assets and captures local. Record exact game, patch, mod, Runtime and Toolkit versions and enable authorized Toolkit access to that project.
-
-1. Match the installed tools to their documentation. NVIDIA's 1.6.1-0 guides describe [project layers](https://docs.omniverse.nvidia.com/kit/docs/rtx_remix/1.6.1-0/docs/gettingstarted/learning-toolkitsetup.html), [lighting](https://docs.omniverse.nvidia.com/kit/docs/rtx_remix/1.6.1-0/docs/howto/learning-lighting.html) and [asset hashes](https://docs.omniverse.nvidia.com/kit/docs/rtx_remix/1.6.1-0/docs/howto/learning-assets.html).
-2. Locate a stable, unique target across the lobby views and repeated loads. Record the prim, hash, transform and original value locally. Check the asset inventory and a second location for reuse. Stop if the target is ambiguous, shared or already overridden by another mod.
-3. Build an independent mod sublayer for that target only. Verify the supported way to toggle and remove it on the disposable copy before testing. Preserve the capture, existing mods, scripts and saves. Keep exposure and global bloom fixed throughout. [Reduced Bloom](../../modules/README.md) is a separate global experiment.
-
-## In-game checks pending
+## Player checks pending
 
 Use **off → on → off again**. For each pass, reload the same test save after the entrance sequence, regain control and wait 10 seconds. Keep the same field of view and camera height. Follow the [draft route](https://github.com/Bruno-Wellick/vtmb-community-tools/pull/2). Its [two-player validation](https://github.com/Bruno-Wellick/vtmb-community-tools/issues/1) is separate.
 

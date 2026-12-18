@@ -2,7 +2,7 @@
 
 Can we see more of the staircase around bright lights without losing the glow that gives Ocean House its atmosphere?
 
-This optional experiment halves one setting in an existing RTX Remix setup. The effect is **global** while active. Ocean House is the test location. The preset leaves textures, exposure settings and quest scripts untouched. The separate [Ocean House lighting prototype](../docs/santa-monica/lighting.md) runs only on a synthetic scene and keeps bloom fixed.
+This optional experiment halves one setting in an existing RTX Remix setup. The effect is **global** while active. Ocean House is the test location. The preset leaves textures, exposure settings and quest scripts untouched. The separate [Ocean House lighting prototype](../docs/santa-monica/lighting.md) adds two mesh-relative lights and keeps bloom fixed.
 
 The helper has automated tests using synthetic configurations. The visual result and compatibility with specific Bloodlines setups still need in-game testing.
 
