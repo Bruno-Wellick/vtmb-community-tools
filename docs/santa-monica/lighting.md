@@ -9,7 +9,7 @@ The [Remix builder](../../modules/ocean_house/remix.py) needs two verified mesh 
 The private trial used the original Steam build 242386, Proton Experimental, RTX Remix x86 Runtime 1.6.1 and OpenUSD 26.11. It used the Runtime capture and mod interfaces directly. Other game builds, patches, existing mod stacks, Toolkit projects and native Windows remain unverified. Keep all local inputs, paths, captures and generated files private.
 
 1. **Capture with replacements disabled.** In an otherwise empty test project, record the interior facing both stairs, a view to each side, a fresh center load and an independent street control. Match the same event state. Keep camera height and optics fixed. Inspect the first four tread surfaces on each side. Reject occluded, incomplete or ambiguous matches.
-2. **Verify scope.** Resolve the drawn instances back to their mesh definitions. Each staircase needs its own nonzero 16-digit geometry hash. Confirm exactly one placement per interior view, unchanged vertices, indices and transform, and no use in the outside control. Check for hidden instances, animation, other levels and conflicting mesh replacements. A hash can match every draw of that mesh, even in another room. An instance suffix cannot restrict the match.
+2. **Verify scope.** Resolve the drawn instances back to their mesh definitions. Each staircase needs its own nonzero 16-digit geometry hash. Confirm exactly one placement per interior view, unchanged vertices, indices and transform, and no use in the outside control. Repeat after walking forward and stepping to either side. Moving only the renderer camera can leave the game's submitted geometry unchanged. Check for hidden instances, animation, other levels and conflicting mesh replacements. A hash can match every draw of that mesh, even in another room. An instance suffix cannot restrict the match.
 3. **Place the lights.** In the Z-up capture, start 26 scene units above the center sample of each second tread. Check clear paths to the first three steps. Convert each point to object space with the inverse of the corresponding draw's composed world transform. Transform back and verify the original point. Account for the capture's handedness once.
 4. **Build in memory.** Run the following in a trusted local Python 3.10+ inspection script after the checks above. Supply lower-case geometry hashes and three finite floats per local center. The builder checks syntax, bounds, distinct hashes and Runtime version. The caller must establish provenance and uniqueness. Never use identifiers from tests.
 
@@ -34,7 +34,9 @@ See NVIDIA's [versioned lighting guide](https://docs.omniverse.nvidia.com/kit/do
 
 In a disposable Linux session, each interior view showed the same four sampled steps on each side. The two mesh anchors were absent from one street capture. The trial used a fixed starting position, two virtual camera offsets and new processes for off, on and restored off. The legacy GUI workaround, disabled 3D sky, DX level 70 request and global vertex-color diagnostic stayed fixed. These settings differ from stock rendering.
 
-The table gives the mean absolute difference between adjacent rows of 8-bit luma in two rectangular bands around the lower stairs. Larger values indicate more vertical contrast in that part of the frame. The bands can include other objects. Each cell lists off / on / restored off.
+### Initial measurements include the interface
+
+The table gives the mean absolute difference between adjacent rows of 8-bit luma in two rectangular bands around the lower stairs. Each cell lists off / on / restored off. These 1280 × 701 frames include the interface. Remix can draw a [centered welcome panel](https://github.com/NVIDIAGameWorks/dxvk-remix/blob/0a6cd5b1ee814ec390c358e0c9c32ece8895ddc0/src/dxvk/imgui/dxvk_imgui_first_use_guide.cpp#L97-L120) over the sample bands. Text and panel edges can dominate the result. Use these numbers only to compare the complete output.
 
 | Renderer view | Left band | Right band | Mean luma elsewhere |
 | --- | --- | --- | --- |
@@ -42,7 +44,25 @@ The table gives the mean absolute difference between adjacent rows of 8-bit luma
 | Left | 9.17 / 9.30 / 9.17 | 1.00 / 2.81 / 1.00 | 40.37 / 42.02 / 40.38 |
 | Right | 2.08 / 3.83 / 2.08 | 2.29 / 2.45 / 2.29 | 40.01 / 41.63 / 40.00 |
 
-Contrast rose in both bands from all three angles. The rest of the frame also brightened slightly. The measured gradients returned to baseline to two decimal places. The street varied between launches, including with the layer removed. A second street series with an empty layer, the lights and an empty layer showed identical gradients to two decimal places. This covers one view in one other location. A moving player can lose a light when the renderer stops drawing its mesh. Check for sudden changes while turning. No campaign save was loaded.
+The measured gradients returned to baseline to two decimal places. The street varied between launches, including with the layer removed. A second street series with an empty layer, the lights and an empty layer showed identical gradients to two decimal places. This covers one view in one other location.
+
+### After walking
+
+Three new map starts moved the character forward, left and right with the renderer camera unlocked. Both anchors remained unique and unchanged at all three stops. Rays from the proposed lights to the first three steps on each side stayed clear in the submitted geometry. The camera rays reached 23 of the 24 sampled tread points. One point on the right did not match after walking forward. A light can disappear when its mesh leaves the submitted scene. These snapshots cannot rule out a brief dropout between stops.
+
+Four additional geometry checks tested turns and a diagonal approach. After turning left, only the left flight remained in view and only its anchor was submitted. Turning right reversed that result. Both anchors were present on the diagonal approach and absent when facing back toward the entrance. Every sampled flight still in view retained its anchor. Check indirect light on nearby walls during a slow turn, since off-screen light loss may still be visible there.
+
+For scene measurements use the tone-mapped image before the [interface is composited](https://github.com/NVIDIAGameWorks/dxvk-remix/blob/0a6cd5b1ee814ec390c358e0c9c32ece8895ddc0/src/dxvk/rtx_render/rtx_context.cpp#L880-L894). Repeat each pose in a fresh process with the layer off, on and removed. Check alignment of textured areas above both flights across all three frames. Reject shifted or ambiguous comparisons. Keep the two image sources separate. No campaign save was loaded.
+
+The nine new runs used frame 720 at 800 × 600, with a requested 20 FPS cap. The scene reader mapped linear channels to 8-bit sRGB. It counted a pixel as warm when red was at least 35, at least 10 above green and at least 15 above blue. These percentages describe color within two projected stair rectangles. They cannot establish how easy each edge is to see. Each cell gives off / on / removed.
+
+| Stop | Left warm pixels (%) | Right warm pixels (%) | Mean luma elsewhere |
+| --- | --- | --- | --- |
+| Step left | 0 / 8.55 / 0 | 0 / 12.65 / 0 | 31.21 / 33.45 / 31.20 |
+| Walk forward | 0 / 16.05 / 0 | 0 / 16.11 / 0 | 17.82 / 21.25 / 18.20 |
+| Step right | 0 / 12.97 / 0 | 0 / 8.12 / 0 | 34.09 / 36.16 / 34.09 |
+
+Both bands warmed at every stop. The smaller warm region was on the left after stepping left and on the right after stepping right. An earlier leftward test that included the interface showed zero warm pixels on the left throughout. Check for an overlay before treating a dark band as a missing light. The rest of the scene brightened with the layer. The two forward baselines also differed in brightness, so removal did not reproduce every pixel.
 
 ## Try the synthetic layer
 
